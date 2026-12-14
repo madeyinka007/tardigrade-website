@@ -1,6 +1,7 @@
 // Zod schemas for files in content/ (data-model.md "Content files → tables"). Keys are camelCase
 // and map 1:1 to the columns in src/db/schema. Unknown keys are rejected (.strict()).
 import { z } from "zod";
+import { COMMITMENT_ICONS } from "../../src/db/schema/company";
 import { SERVICE_ICONS, SERVICE_SLUGS } from "../../src/db/schema/services";
 
 const text = z.string().trim().min(1);
@@ -63,6 +64,21 @@ export const homeSchema = z
     introHeading: text,
     introBody: text,
     whyChoose: z.array(titled).length(5),
+    // Spec 006 (data-model.md Commitment.title, Commitment.description, Commitment.icon): exactly
+    // four; a description fits two lines at 1280px (research.md R5).
+    commitments: z
+      .array(
+        z
+          .object({
+            title: maxWords("title", 3),
+            description: oneSentence("description", 12).refine((x) => x.length <= 72, { message: "description must be at most 72 characters" }),
+            icon: z.enum(COMMITMENT_ICONS),
+          })
+          .strict(),
+      )
+      .length(4),
+    // Drafted wording awaiting company confirmation (spec 006 research.md R5); not stored.
+    commitmentsCopyStatus: z.literal("pending-signoff").optional(),
     qualityHeading: text,
     qualityBody: text,
     finalCtaHeading: text,

@@ -1,7 +1,10 @@
 import { sql } from "drizzle-orm";
 import { check, integer, jsonb, pgTable, smallint, text } from "drizzle-orm/pg-core";
 import { timestamps } from "./media";
-import type { HeroSlide, TitledText } from "./types";
+import type { Commitment, HeroSlide, TitledText } from "./types";
+
+// Spec 006: icons for the four home commitments (data-model.md Commitment.icon).
+export const COMMITMENT_ICONS = ["quality", "compliance", "delivery", "cost-saving"] as const;
 
 // data-model.md company_info (singleton)
 export const companyInfo = pgTable(
@@ -49,6 +52,8 @@ export const homeSettings = pgTable(
     introHeading: text("intro_heading").notNull(),
     introBody: text("intro_body").notNull(),
     whyChoose: jsonb("why_choose").$type<TitledText[]>().notNull(),
+    // Spec 006 (data-model.md "Home settings".commitments): 4 items; 0 only between migration and sync.
+    commitments: jsonb("commitments").$type<Commitment[]>().notNull().default(sql`'[]'::jsonb`),
     qualityHeading: text("quality_heading").notNull(),
     qualityBody: text("quality_body").notNull(),
     finalCtaHeading: text("final_cta_heading").notNull(),
@@ -59,5 +64,6 @@ export const homeSettings = pgTable(
     check("home_settings_singleton", sql`${t.id} = 1`),
     check("home_settings_slides", sql`jsonb_array_length(${t.heroSlides}) = 3`),
     check("home_settings_why", sql`jsonb_array_length(${t.whyChoose}) = 5`),
+    check("home_settings_commitments", sql`jsonb_array_length(${t.commitments}) IN (0, 4)`),
   ],
 );

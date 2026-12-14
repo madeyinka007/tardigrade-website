@@ -11,7 +11,7 @@ import path from "node:path";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import * as schema from "../../src/db/schema";
-import { freshTestDb, roleClient } from "./helpers";
+import { freshTestDb, roleClient, testUrl } from "./helpers";
 
 let t: Awaited<ReturnType<typeof freshTestDb>>;
 let pool: Pool;
@@ -123,5 +123,39 @@ describe("migration 0002 seven services (spec 004 data-model.md \"Migration\")",
     } finally {
       await reader.end();
     }
+  });
+});
+
+// Spec 006 (data-model.md Client.nameApproved, Client.logoApproved): getHome() against the test DB.
+describe("home clients section data (spec 006)", () => {
+  let getHome: typeof import("../../src/db/queries/home").getHome;
+  let approved: string[] = [];
+  beforeAll(async () => {
+    await sync();
+    process.env.DATABASE_URL_READER = testUrl("READER", "sync"); // readerDb() connects lazily, so this points it at the test DB
+    ({ getHome } = await import("../../src/db/queries/home"));
+    approved = (await pool.query("SELECT slug FROM clients WHERE name_approved")).rows.map((r) => r.slug);
+  });
+  afterAll(async () => {
+    await pool.query("UPDATE clients SET name_approved = true WHERE slug = ANY($1)", [approved]);
+    await pool.query("UPDATE clients SET logo_approved = true WHERE slug = ANY($1) AND logo_media_id IS NOT NULL", [approved]);
+  });
+
+  it("returns the four commitments in order", async () => {
+    const { settings } = await getHome();
+    expect(settings.commitments.map((c) => c.title)).toEqual(["Quality", "Compliance", "Delivery", "Cost Saving"]);
+  });
+
+  it("a name-approved client without logo approval has no logo", async () => {
+    await pool.query("UPDATE clients SET logo_approved = false WHERE slug = 'fixture-client-alpha'");
+    const { clients } = await getHome();
+    expect(clients.find((c) => c.name === "Fixture Client Alpha")).toEqual({ name: "Fixture Client Alpha", logo: undefined });
+  });
+
+  it("with no name-approved client the list is empty and the commitments remain", async () => {
+    await pool.query("UPDATE clients SET logo_approved = false, name_approved = false");
+    const { clients, settings } = await getHome();
+    expect(clients).toEqual([]);
+    expect(settings.commitments).toHaveLength(4);
   });
 });

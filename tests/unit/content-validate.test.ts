@@ -116,6 +116,44 @@ describe("content:validate rules (contracts/content-release.md)", () => {
     });
   });
 
+  describe("home commitments (spec 006, data-model.md Commitment)", () => {
+    const base = [
+      { title: "Quality", description: "Checks at every stage.", icon: "quality" },
+      { title: "Compliance", description: "Follows applicable codes.", icon: "compliance" },
+      { title: "Delivery", description: "Handover on agreed dates.", icon: "delivery" },
+      { title: "Cost Saving", description: "Lower running costs.", icon: "cost-saving" },
+    ];
+    const home = (items: Record<string, string>[], status = "") => {
+      const real = readFileSync("content/home.yaml", "utf8").replace(/\ncommitmentsCopyStatus:.*$/m, "").replace(/\ncommitments:[\s\S]*$/, "");
+      const list = items.map((c) => `  - { title: "${c.title}", description: "${c.description}", icon: ${c.icon} }`).join("\n");
+      return `${real.trimEnd()}\n${status}commitments:\n${list}\n`;
+    };
+    const one = (patch: Record<string, string>) => [{ ...base[0]!, ...patch }, ...base.slice(1)];
+    it("accepts four valid commitments", () => {
+      expect(run({ "home.yaml": home(base) }).messages).toBe("");
+    });
+    it("requires exactly four", () => {
+      expect(run({ "home.yaml": home(base.slice(0, 3)) }).messages).toMatch(/commitments/);
+    });
+    it.each([
+      ["a 4-word title", { title: "One two three four" }, /title must be at most 3 words/],
+      ["a 13-word description", { description: "word ".repeat(13).trim() + "." }, /description must be at most 12 words/],
+      ["a two-sentence description", { description: "One here. Two here." }, /description must be a single sentence/],
+      ["a 73-character description", { description: "abcdefgh ".repeat(8) + "a" }, /description must be at most 72 characters/],
+      ["an icon outside the list", { icon: "rocket" }, /icon/],
+    ])("rejects %s", (_n, patch, msg) => {
+      expect(run({ "home.yaml": home(one(patch)) }).messages).toMatch(msg);
+    });
+    it("a duplicate icon fails", () => {
+      expect(run({ "home.yaml": home(one({ icon: "delivery" })) }).messages).toMatch(/commitment icon "delivery" is used more than once/);
+    });
+    it("commitmentsCopyStatus pending-signoff warns, and fails with --strict", () => {
+      const f = { "home.yaml": home(base, "commitmentsCopyStatus: pending-signoff\n") };
+      expect(run(f).warnings.map((w) => w.message).join("\n")).toMatch(/commitments wording is pending company sign-off/);
+      expect(run(f, true).messages).toMatch(/commitments wording is pending company sign-off/);
+    });
+  });
+
   it("splits project bodies into sections", () => {
     expect(splitProjectSections("# Overview\nA\n# Scope\nB\n# Execution\nC")).toEqual({ overview: "A", scope: "B", execution: "C", rest: "" });
   });

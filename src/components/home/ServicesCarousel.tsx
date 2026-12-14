@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { MediaInfo } from "@/db/queries/shared";
-import { ServicesCarouselEnhancer } from "../enhance/ServicesCarouselEnhancer";
+import { CarouselEnhancer } from "../enhance/CarouselEnhancer";
 import { Disc, Icon } from "../shared/Icon";
 import { Media } from "../shared/Media";
 
@@ -11,7 +11,7 @@ const ID = "services-carousel";
 /**
  * Home "Our Services" band (spec 004, contracts/services-carousel.md): the design system's tg-band,
  * tg-carousel and tg-shot image cards. The viewport is a native scroll-snap row, so swipe, keyboard
- * focus and the no-JS fallback work without script; ServicesCarouselEnhancer only adds the
+ * focus and the no-JS fallback work without script; CarouselEnhancer only adds the
  * previous/next buttons (research.md R2).
  */
 export function ServicesCarousel({ services, lead }: { services: Service[]; lead: string }) {
@@ -62,7 +62,7 @@ export function ServicesCarousel({ services, lead }: { services: Service[]; lead
             View All Services <Disc />
           </Link>
         </div>
-        <ServicesCarouselEnhancer id={ID} />
+        <CarouselEnhancer id={ID} />
       </section>
     </div>
   );

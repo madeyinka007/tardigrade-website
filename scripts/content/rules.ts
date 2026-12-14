@@ -89,6 +89,14 @@ export function checkRules(b: ContentBundle, opts: RuleOptions = {}): { errors: 
     if (!s.mediaKey) launch({ file: "content/home.yaml", message: `heroSlides[${i}] needs a photograph before launch` });
   });
   checkMd(b.home?.introBody, "content/home.yaml");
+  // Spec 006: commitment icons are unique; drafted wording is a launch blocker until signed off.
+  const commitIcons = new Set<string>();
+  for (const c of b.home?.commitments ?? []) {
+    if (commitIcons.has(c.icon)) errors.push({ file: "content/home.yaml", message: `commitment icon "${c.icon}" is used more than once` });
+    commitIcons.add(c.icon);
+  }
+  if (b.home?.commitmentsCopyStatus === "pending-signoff")
+    launch({ file: "content/home.yaml", message: "commitments wording is pending company sign-off (commitmentsCopyStatus: pending-signoff; spec 006 research.md R5)" });
   checkMd(b.company?.description, "content/company.yaml");
   if (!b.pages.some((p) => p.slug === "privacy-policy" && p.status === "published"))
     launch({ file: "content/pages/privacy-policy.md", message: "a published Privacy Policy is required before launch" });

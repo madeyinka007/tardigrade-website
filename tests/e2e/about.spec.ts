@@ -10,10 +10,13 @@ test.describe("about (US4)", () => {
     await expect(page.locator(".numbered > li")).toHaveCount(6);
   });
 
-  test("home 'Learn About Our Standards' lands on the HSE section", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: /Learn About Our Standards/ }).click();
-    await expect(page).toHaveURL(/\/about#standards$/);
+  test("/about#standards lands on the HSE section", async ({ page }) => {
+    await page.goto("/about#standards");
     await expect(page.locator("#standards")).toBeInViewport();
+  });
+
+  test("home no longer links to the standards (quality section removed at the owner's request, 2026-12-14)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Learn About Our Standards/ })).toHaveCount(0);
   });
 });

@@ -11,3 +11,5 @@ export type HeroSlide = {
 };
 export type CapabilityGroup = { heading?: string; items: string[] };
 export type Faq = { question: string; answer: string };
+/** Spec 006: one of the four home commitments; the number is derived from its position. */
+export type Commitment = { title: string; description: string; icon: "quality" | "compliance" | "delivery" | "cost-saving" };

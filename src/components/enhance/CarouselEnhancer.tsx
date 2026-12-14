@@ -2,11 +2,13 @@
 import { useEffect } from "react";
 
 /**
- * Previous/next buttons for the home services carousel (spec 004 research.md R2). The row is a
- * native scroll-snap scroller; this only shows the buttons when it overflows, scrolls by one card,
- * and disables the buttons at the ends. No autoplay, no loop; instant under reduced motion.
+ * Previous/next buttons for a native scroll-snap row (spec 004 research.md R2; shared with the
+ * home clients section, spec 006 research.md R2). `id` is an element containing both the
+ * `.tg-carousel__viewport` and the `[data-prev]`/`[data-next]` buttons; `item` selects the items.
+ * Shows the buttons only when the row overflows, scrolls by one item, and disables the buttons at
+ * the ends. No autoplay, no loop; instant under reduced motion.
  */
-export function ServicesCarouselEnhancer({ id }: { id: string }) {
+export function CarouselEnhancer({ id, item = ".tg-shot" }: { id: string; item?: string }) {
   useEffect(() => {
     const root = document.getElementById(id);
     const vp = root?.querySelector<HTMLElement>(".tg-carousel__viewport");
@@ -14,7 +16,7 @@ export function ServicesCarouselEnhancer({ id }: { id: string }) {
     const next = root?.querySelector<HTMLButtonElement>("[data-next]");
     if (!root || !vp || !prev || !next) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const cards = () => Array.from(vp.querySelectorAll<HTMLElement>(".tg-shot"));
+    const cards = () => Array.from(vp.querySelectorAll<HTMLElement>(item));
     const step = () => {
       const [a, b] = cards();
       return a && b ? b.offsetLeft - a.offsetLeft : vp.clientWidth;
@@ -55,6 +57,6 @@ export function ServicesCarouselEnhancer({ id }: { id: string }) {
       ro.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [id]);
+  }, [id, item]);
   return null;
 }

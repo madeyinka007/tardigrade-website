@@ -33,3 +33,13 @@ until the company confirms the wording and the line is removed.
 - [ ] `content/services/smart-home-automations.md`: owner's instruction only; the company to supply scope.
 - [ ] `content/services/maintenance-and-consultations.md`: drawn from the brief's consultation, maintenance and support wording.
 - [ ] Photographs for all seven services (cards show the neutral placeholder until supplied).
+
+## Drafted commitment wording awaiting company sign-off (spec 006, 2026-12-14)
+
+Source: the owner's written instruction of 2026-12-14 naming the four titles (Quality, Compliance,
+Delivery, Cost Saving). `content/home.yaml` carries `commitmentsCopyStatus: pending-signoff`;
+`pnpm content:validate --strict` fails until the company confirms the descriptions and the line is
+removed.
+
+- [ ] Descriptions of the four commitments (`commitments` in `content/home.yaml`, listed in `notes.md` Home Section 6).
+- [ ] Client names and logos for the logo grid (written approval per client; the grid stays hidden until at least one is approved).
