@@ -1,0 +1,155 @@
+// Zod schemas for files in content/ (data-model.md "Content files → tables"). Keys are camelCase
+// and map 1:1 to the columns in src/db/schema. Unknown keys are rejected (.strict()).
+import { z } from "zod";
+
+const text = z.string().trim().min(1);
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be lower-case words joined by hyphens");
+const status = z.enum(["draft", "published"]).default("draft");
+const seo = { seoTitle: text.max(60).optional(), seoDescription: text.max(160).optional() };
+const titled = z.object({ title: text, description: text }).strict();
+const cta = z.object({ label: text, href: z.string().startsWith("/") }).strict();
+
+export const SERVICE_SLUGS = ["hvac-solutions", "mechanical-engineering", "electrical-engineering", "solar-energy-systems"] as const;
+
+export const companySchema = z
+  .object({
+    name: text,
+    shortDescription: text.max(300),
+    description: text,
+    establishedYear: z.number().int().min(1900).max(2100),
+    industry: text,
+    coreExpertise: text,
+    operatingLocation: text,
+    serviceCoverage: text,
+    address: z.object({ street: text, area: text, city: text, country: text }).strict(),
+    phones: z.array(z.string().regex(/^\+[0-9 ]{7,20}$/, "use international format, e.g. +234 802 268 8892")).min(1).max(5),
+    email: z.email(),
+    enquiryNotifyEmail: z.email().optional(),
+    technicalContact: z.object({ name: text, role: text }).strict().optional(),
+    vision: text,
+    mission: text,
+    coreValues: z.array(titled).min(1).max(8),
+    hseCommitments: z.array(text).min(1),
+    mapUrl: z.url().optional(),
+  })
+  .strict();
+
+export const homeSchema = z
+  .object({
+    heroSlides: z
+      .array(
+        z
+          .object({ eyebrow: text.optional(), headline: text, copy: text, mediaKey: text.optional(), primaryCta: cta, secondaryCta: cta })
+          .strict(),
+      )
+      .length(3),
+    introHeading: text,
+    introBody: text,
+    whyChoose: z.array(titled).length(5),
+    qualityHeading: text,
+    qualityBody: text,
+    finalCtaHeading: text,
+    finalCtaBody: text,
+  })
+  .strict();
+
+export const categoryListSchema = z.array(z.object({ title: text, slug }).strict()).min(1);
+
+export const serviceSchema = z
+  .object({
+    title: text,
+    category: slug,
+    shortDescription: text.max(220),
+    featuredMedia: text.optional(),
+    capabilityGroups: z.array(z.object({ heading: text.optional(), items: z.array(text).min(1) }).strict()).min(1),
+    processSteps: z.array(titled).optional(),
+    faqs: z.array(z.object({ question: text, answer: text }).strict()).optional(),
+    order: z.number().int(),
+    status,
+    ...seo,
+  })
+  .strict();
+
+export const clientListSchema = z.array(
+  z
+    .object({
+      slug,
+      name: text,
+      logo: text.optional(),
+      nameApproved: z.boolean().default(false),
+      logoApproved: z.boolean().default(false),
+      approvalNote: text.optional(),
+    })
+    .strict()
+    .refine((c) => !c.logoApproved || c.nameApproved, { message: "logoApproved requires nameApproved", path: ["logoApproved"] }),
+);
+
+export const projectSchema = z
+  .object({
+    title: text,
+    client: slug.optional(),
+    facilityName: text.optional(),
+    location: text,
+    categories: z.array(slug).min(1),
+    projectType: text.optional(),
+    summary: text.max(240),
+    featuredMedia: text.optional(),
+    gallery: z.array(z.object({ media: text, caption: text.optional() }).strict()).optional(),
+    completionDate: z.iso.date().optional(),
+    completionDateVerified: z.boolean().default(false),
+    featuredOnHome: z.boolean().default(false),
+    sourceNote: text.optional(),
+    status,
+    ...seo,
+  })
+  .strict()
+  .refine((p) => !p.completionDate || p.completionDateVerified, {
+    message: "completionDate may only be set when completionDateVerified is true",
+    path: ["completionDate"],
+  });
+
+export const articleSchema = z
+  .object({
+    title: text,
+    category: slug,
+    author: z.object({ name: text, role: text.optional() }).strict().optional(),
+    excerpt: text.max(200),
+    featuredMedia: text.optional(),
+    publishedAt: z.iso.datetime({ offset: true }).or(z.iso.date()).optional(),
+    readingTimeMinutes: z.number().int().positive().optional(),
+    featured: z.boolean().default(false),
+    relatedArticles: z.array(slug).max(3).optional(),
+    relatedService: z.enum(SERVICE_SLUGS).optional(),
+    approvedBy: text.optional(),
+    status,
+    ...seo,
+  })
+  .strict()
+  .refine((a) => a.status !== "published" || (a.approvedBy && a.publishedAt), {
+    message: "a published article requires approvedBy and publishedAt",
+    path: ["approvedBy"],
+  });
+
+export const pageSchema = z.object({ title: text, lastUpdated: z.iso.date(), status }).strict();
+
+export const mediaListSchema = z.array(
+  z
+    .object({
+      key: text,
+      alt: z.string().default(""),
+      decorative: z.boolean().default(false),
+      caption: text.optional(),
+      source: z.enum(["company_profile", "licensed", "other_approved"]),
+    })
+    .strict()
+    .refine((m) => m.decorative || m.alt.trim().length > 0, { message: "alt text is required unless decorative: true", path: ["alt"] }),
+);
+
+export type CompanyFile = z.infer<typeof companySchema>;
+export type HomeFile = z.infer<typeof homeSchema>;
+export type ServiceFile = z.infer<typeof serviceSchema>;
+export type ProjectFile = z.infer<typeof projectSchema>;
+export type ArticleFile = z.infer<typeof articleSchema>;
+export type PageFile = z.infer<typeof pageSchema>;
+export type MediaEntry = z.infer<typeof mediaListSchema>[number];
+export type ClientEntry = z.infer<typeof clientListSchema>[number];

@@ -1,0 +1,61 @@
+# Source: notes.md (website brief) sections 3, 4 (About Us, Contact Us) and 5 (Footer).
+name: Tardigrade Integrated Technology Limited
+shortDescription: >-
+  Engineering solutions and technical contracting across HVAC, mechanical, electrical and solar
+  energy systems for commercial, industrial and institutional clients since 2015.
+description: |
+  Tardigrade Integrated Technology Limited was established in 2015 as an engineering and technical contracting company specialising in HVAC and electrical engineering.
+
+  Over the years, the company has expanded its engineering capabilities to provide integrated solutions across HVAC, mechanical, electrical, and solar energy systems.
+
+  We undertake engineering assignments for commercial buildings, hospitality establishments, industrial facilities, and institutional organisations.
+
+  Our services extend across the entire project lifecycle, from initial conceptual discussions and technical design to installation, commissioning, maintenance, and final handover.
+
+  Supported by experienced engineers, technicians, and project delivery professionals, we approach every project with technical precision, operational efficiency, and a strong commitment to client satisfaction.
+establishedYear: 2015
+industry: Engineering and Technical Contracting
+coreExpertise: HVAC, Mechanical, Electrical and Solar Systems
+operatingLocation: Lagos, Nigeria
+serviceCoverage: Nigeria and project-dependent international engagements
+address:
+  street: 3/5 Finbarrs Road
+  area: Akoka, Bariga
+  city: Lagos
+  country: Nigeria
+phones:
+  - +234 802 268 8892
+  - +234 704 581 8730
+  - +234 816 579 4990
+email: tardigradeintegrated@gmail.com
+technicalContact:
+  name: Adebayo Abisola
+  role: Technical/Project Manager
+vision: >-
+  To be a leading provider of innovative, sustainable, and reliable engineering solutions, shaping
+  the future of energy efficiency and comfort for modern buildings and industrial operations in
+  Nigeria and internationally.
+mission: >-
+  To provide reliable, high-quality engineering solutions with exceptional after-sales support,
+  ensuring client satisfaction through precision, innovation, and efficiency in every project.
+coreValues:
+  - title: Safety as a Standard
+    description: We embed rigorous safety protocols into every project, ensuring the wellbeing of our team, clients, and the environment.
+  - title: Excellence in Quality
+    description: We consistently deliver engineering solutions that meet the highest applicable industry standards.
+  - title: Client-Centric Approach
+    description: We place our clients at the heart of our operations, striving to exceed expectations through responsive, reliable, and tailored solutions.
+  - title: Collaborative Teamwork
+    description: We foster a culture of synergy, combining diverse skills and expertise to achieve optimal project outcomes.
+  - title: Integrity and Professionalism
+    description: Our work is guided by transparency, accountability, and ethical conduct in every engagement.
+  - title: Environmental Responsibility
+    description: We promote environmentally responsible practices throughout our engineering activities.
+hseCommitments:
+  - Compliance with applicable Nigerian and international standards.
+  - Strict adherence to safety regulations and appropriate PPE usage.
+  - Regular risk assessments and hazard identification.
+  - Continuous personnel training on safety and operational best practices.
+  - Quality control and inspection at every stage of project execution.
+  - Environmentally responsible operational practices.
+mapUrl: https://www.google.com/maps/search/?api=1&query=3%2F5+Finbarrs+Road%2C+Akoka%2C+Bariga%2C+Lagos%2C+Nigeria

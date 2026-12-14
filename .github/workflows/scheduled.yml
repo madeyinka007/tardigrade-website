@@ -1,0 +1,37 @@
+# Scheduled operations (research.md R7, R9, R15).
+name: scheduled
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # resend unsent enquiry notifications
+    - cron: "15 2 * * *"     # daily: purge rate-limit hashes older than 24 h
+    - cron: "30 3 1 * *"     # monthly: delete enquiries older than 24 months
+  workflow_dispatch:
+
+permissions: { contents: read, id-token: write }
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_DRIVER: pg
+      DATABASE_URL_MIGRATOR: ${{ secrets.DATABASE_URL_MIGRATOR }}
+      MAIL_TRANSPORT: ses
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
+      AWS_REGION: eu-west-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_RELEASE_ROLE_ARN }}
+          aws-region: eu-west-2
+      - name: Resend unsent notifications
+        if: github.event.schedule == '*/10 * * * *' || github.event_name == 'workflow_dispatch'
+        run: pnpm enquiries:resend
+      - name: Purge (daily attempts, monthly enquiries)
+        if: github.event.schedule != '*/10 * * * *'
+        run: pnpm enquiries:purge

@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tg_migrator
+      POSTGRES_PASSWORD: migrator
+      POSTGRES_DB: tardigrade
+    ports: ["5432:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tg_migrator -d tardigrade"]
+      interval: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+  app:
+    build: { context: ., target: dev }
+    env_file: [.env]
+    environment:
+      DATABASE_DRIVER: pg
+      DATABASE_URL_MIGRATOR: postgres://tg_migrator:migrator@db:5432/tardigrade
+      DATABASE_URL_READER: postgres://tg_reader_login:reader@db:5432/tardigrade
+      DATABASE_URL_WRITER: postgres://tg_writer_login:writer@db:5432/tardigrade
+      MAIL_TRANSPORT: smtp://mailpit:1025
+    ports: ["3000:3000"]
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      db: { condition: service_healthy }
+      mailpit: { condition: service_started }
+volumes:
+  db-data:

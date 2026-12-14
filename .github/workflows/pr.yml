@@ -1,0 +1,70 @@
+# Pull request checks (research.md R9): every constitution gate runs in the CI Docker image against
+# a disposable Neon branch preview/pr-<n> loaded with the PR's content and fixtures.
+name: pr
+on:
+  pull_request:
+    branches: [main]
+
+concurrency: { group: pr-${{ github.event.number }}, cancel-in-progress: true }
+
+permissions: { contents: read, pull-requests: write }
+
+env:
+  NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+
+      - name: Build CI image
+        run: docker build --target dev -t tg-ci .
+
+      - name: Create Neon branch preview/pr-${{ github.event.number }}
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ env.NEON_PROJECT_ID }}
+          branch_name: preview/pr-${{ github.event.number }}
+          parent_branch: main
+          database: tardigrade
+          role: tg_migrator
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+      - name: Write CI environment
+        run: |
+          H='${{ steps.neon.outputs.db_host }}'
+          cat > ci.env <<ENV
+          DATABASE_DRIVER=pg
+          DATABASE_URL_MIGRATOR=${{ steps.neon.outputs.db_url }}
+          DATABASE_URL_READER=postgresql://tg_reader_login:${{ secrets.NEON_READER_PASSWORD }}@$H/tardigrade?sslmode=require
+          DATABASE_URL_WRITER=postgresql://tg_writer_login:${{ secrets.NEON_WRITER_PASSWORD }}@$H/tardigrade?sslmode=require
+          MEDIA_BASE_URL=/local-media
+          ALLOW_LOCAL_MEDIA=1
+          MAIL_TRANSPORT=log
+          TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          IP_HASH_SALT=ci
+          SITE_URL=http://localhost:3000
+          CI=true
+          ENV
+
+      - name: Lint, types, unit tests, content validation, migration check
+        run: |
+          docker run --rm --env-file ci.env tg-ci sh -c "
+            pnpm lint && pnpm typecheck && pnpm test && pnpm content:validate &&
+            pnpm content:validate --fixtures && pnpm drizzle-kit check"
+
+      - name: Migrate, sync content + fixtures, build, e2e, accessibility, Lighthouse
+        run: |
+          docker run --rm --env-file ci.env -v "$PWD/reports:/app/reports" tg-ci sh -c "
+            pnpm db:migrate && pnpm content:sync --fixtures && pnpm test:integration && pnpm build &&
+            pnpm test:e2e --reporter=html && pnpm test:a11y && pnpm lhci;
+            s=\$?; cp -r playwright-report .lighthouseci reports/ 2>/dev/null; exit \$s"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports-pr-${{ github.event.number }}, path: reports, retention-days: 14 }

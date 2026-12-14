@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+import { expectNoHorizontalScroll, NON_HOME_ROUTES } from "./helpers";
+
+test.describe("global chrome (FR-002, FR-004, FR-005, FR-038)", () => {
+  test("header and footer are identical across pages", async ({ page }) => {
+    const shapes: string[] = [];
+    for (const path of ["/", "/about", "/projects", "/contact"]) {
+      await page.goto(path);
+      const header = await page.locator("header.site-header .tg-nav__links a, header.site-header .header-cta").allTextContents();
+      const footer = await page.locator("footer.tg-footer a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      shapes.push(JSON.stringify([header.map((t) => t.trim()), footer]));
+    }
+    expect(new Set(shapes).size).toBe(1);
+  });
+
+  test("footer has address, three tel: links, mailto, Privacy Policy and no social links", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.locator("footer.tg-footer");
+    await expect(footer).toContainText("3/5 Finbarrs Road, Akoka, Bariga, Lagos, Nigeria");
+    await expect(footer.locator('a[href^="tel:"]')).toHaveCount(3);
+    await expect(footer.locator('a[href="mailto:tardigradeintegrated@gmail.com"]')).toHaveCount(1);
+    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+    await expect(page.locator('a[href*="facebook"], a[href*="twitter"], a[href*="x.com"], a[href*="instagram"], a[href*="linkedin"]')).toHaveCount(0);
+  });
+
+  test("every non-home route has breadcrumbs with matching BreadcrumbList JSON-LD", async ({ page }) => {
+    for (const path of NON_HOME_ROUTES) {
+      await page.goto(path);
+      await expect(page.getByTestId("breadcrumbs").first(), path).toBeVisible();
+      const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+      expect(ld.some((t) => t.includes('"BreadcrumbList"')), path).toBe(true);
+      await expect(page.locator("h1"), path).toHaveCount(1);
+    }
+  });
+
+  test("services menu opens with keyboard and Escape returns focus", async ({ page }, info) => {
+    test.skip(info.project.name === "no-js" || (page.viewportSize()?.width ?? 0) < 1024, "desktop with JS only");
+    await page.goto("/");
+    const btn = page.getByRole("button", { name: "Show services" });
+    await btn.focus();
+    await page.keyboard.press("Enter");
+    await expect(btn).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#services-menu").getByRole("link", { name: "HVAC Solutions" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(btn).toHaveAttribute("aria-expanded", "false");
+    await expect(btn).toBeFocused();
+  });
+
+  test("mobile navigation works, with or without JavaScript", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 1280) >= 1024 && test.info().project.name !== "no-js", "mobile widths and no-js");
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    await page.getByLabel("Menu").click();
+    await page.locator(".mobile-nav__panel").getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+  });
+
+  test("no horizontal scrolling at this viewport", async ({ page }) => {
+    for (const path of ["/", "/services/hvac-solutions", "/projects/fixture-complete-project", "/blog/fixture-article-01", "/contact"]) {
+      await page.goto(path);
+      await expectNoHorizontalScroll(page);
+    }
+  });
+});

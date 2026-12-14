@@ -1,0 +1,15 @@
+# Source: notes.md Page 01 Section 6 and Page 05. Names and logos stay hidden until the company
+# confirms in writing that each may be shown (constitution I, FR-032). Record who approved and
+# when in approvalNote, then set nameApproved / logoApproved to true.
+- { slug: lacasa-hotel, name: Lacasa Hotel }
+- { slug: four-points-hotel, name: Four Points Hotel }
+- { slug: nicom, name: NICOM }
+- { slug: flour-mills-nigeria, name: Flour Mills Nigeria Plc }
+- { slug: british-american-tobacco, name: British American Tobacco }
+- { slug: central-bank-of-nigeria, name: Central Bank of Nigeria }
+- { slug: lagos-continental-hotel, name: Lagos Continental Hotel }
+- { slug: metropolitan-club, name: Metropolitan Club }
+- { slug: chevron-hospital, name: Chevron Hospital }
+- { slug: broll, name: Broll }
+- { slug: graphic-packaging-international, name: Graphic Packaging International }
+- { slug: mandilas, name: Mandilas }

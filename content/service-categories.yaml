@@ -1,0 +1,4 @@
+- { title: HVAC, slug: hvac }
+- { title: Mechanical, slug: mechanical }
+- { title: Electrical, slug: electrical }
+- { title: Solar, slug: solar }
