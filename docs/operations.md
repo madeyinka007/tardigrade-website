@@ -4,8 +4,9 @@ How the Tardigrade website runs in the cloud, how releases and rollbacks work, a
 are handled while there is no administrator dashboard (constitution v1.1.0, Principle V).
 Design: `specs/001-corporate-website/` (research.md R3, R7–R9, R14; contracts/content-release.md).
 
-> Status: **not yet provisioned.** Fill in the IDs below as each resource is created. Never record
-> secrets here.
+> Status: cloud resources **not yet provisioned**; GitHub repository, environment and branch
+> protection are set up (see "GitHub settings"). Fill in the IDs below as each resource is created.
+> Never record secrets here.
 
 ## Cloud resources (T058)
 
@@ -24,12 +25,43 @@ Design: `specs/001-corporate-website/` (research.md R3, R7–R9, R14; contracts/
 
 ### GitHub settings
 
-- Variables: `NEON_PROJECT_ID`, `AMPLIFY_APP_ID`, `MEDIA_BUCKET`, `PRODUCTION_SITE_URL`, `MAIL_FROM`,
-  `LAUNCHED` (`false` until launch; `true` makes content validation strict in releases).
-- Secrets: `NEON_API_KEY`, `NEON_READER_PASSWORD`, `NEON_WRITER_PASSWORD`, and in the `production`
-  environment `DATABASE_URL_MIGRATOR`, `DATABASE_URL_READER`, `AWS_RELEASE_ROLE_ARN`.
-- Branch protection on `main` (T109): pull request required, 1 approval, required check `pr / checks`,
-  no force pushes, no direct pushes.
+Repository: https://github.com/madeyinka007/tardigrade-website (public; made public on 2026-12-14
+because branch protection on private repositories needs a paid plan. `content/clients.yaml` and the
+history are therefore public, including client names not yet approved for display on the site).
+
+Status as of 2026-12-14:
+
+| Item | Where | Status |
+|---|---|---|
+| `LAUNCHED` = `false` | Repository variable | ✅ Set (`true` at launch makes content validation strict in releases) |
+| `NEON_PROJECT_ID` | Repository variable | ⏳ Needs the Neon project |
+| `AMPLIFY_APP_ID` | Repository variable | ⏳ Needs the Amplify app |
+| `MEDIA_BUCKET` | Repository variable | ⏳ Needs the S3 bucket |
+| `PRODUCTION_SITE_URL` | Repository variable | ⏳ Needs the confirmed domain |
+| `MAIL_FROM` | Repository variable | ⏳ Needs the SES-verified domain |
+| `NEON_API_KEY`, `NEON_READER_PASSWORD`, `NEON_WRITER_PASSWORD` | Repository secrets (`pr` workflow) | ⏳ Needs the Neon project and login roles |
+| `production` environment | Repository environment | ✅ Created |
+| `DATABASE_URL_MIGRATOR`, `DATABASE_URL_READER`, `AWS_RELEASE_ROLE_ARN` | `production` environment secrets (`release`, `scheduled`) | ⏳ Needs Neon and the GitHub OIDC role |
+
+Set secrets interactively so values never appear in chat or shell history, e.g.
+`gh secret set NEON_API_KEY -R madeyinka007/tardigrade-website` or
+`gh secret set DATABASE_URL_MIGRATOR -R madeyinka007/tardigrade-website --env production`.
+
+Branch protection on `main` (T109) ✅ applied:
+
+- Pull request required; 0 approvals (single maintainer); stale reviews dismissed.
+- Required status check `checks` (the `pr` workflow job), branch must be up to date with `main`.
+- Conversations must be resolved; force pushes and branch deletion blocked.
+- Not enforced for admins, so an admin can override when needed.
+
+Workflows:
+
+| Workflow | State | Notes |
+|---|---|---|
+| `pr` | Active | `checks` fails until the Neon secrets exist, so merges currently need the admin override |
+| `release` | Active | Runs on every push to `main`; passes lint/types/tests/content checks, then fails at AWS credentials until `production` secrets exist |
+| `neon-cleanup` | Active | Deletes the PR's Neon branch when a PR closes (needs `NEON_API_KEY`) |
+| `scheduled` | ⏸ Disabled | Re-enable with `gh workflow enable scheduled -R madeyinka007/tardigrade-website` once the `production` secrets and `MAIL_FROM` are set |
 
 ## Release (every merge to `main`)
 
