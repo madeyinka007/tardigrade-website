@@ -22,6 +22,7 @@
   --type-sm: 15px;
   --type-xs: 12px;
   --icon-md: 20px;
+  --mosaic-row: 200px; /* home projects mosaic row height (spec 005 research.md R2) */
   --icon-lg: 26px; /* service card icon = design-system .tg-shot__icon img size (spec 004) */
   --measure: 68ch;
   --i-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M9 5v14M15 5v14'/%3E%3C/svg%3E");
@@ -474,7 +475,7 @@ main:focus { outline: none; }
    `brand-text` (7.3:1), already the system's solid hover colour. Proposed upstream. */
 .tg-btn--solid,
 .tg-tab[aria-selected="true"],
-.filter-tabs .tg-tab[aria-current="page"],
+.filter-tabs .tg-tab:is([aria-current="page"], [aria-current="true"]),
 .category-nav .tg-tab[aria-current="page"] { background: var(--brand-text); border-color: var(--brand-text); color: var(--on-brand); }
 .tg-btn--solid:hover { background: var(--night); border-color: var(--night); }
 .tg-band .tg-btn--solid:hover { background: var(--surface); border-color: var(--surface); color: var(--ink); }
@@ -652,3 +653,83 @@ main:focus { outline: none; }
 @media (min-width: 1280px) {
   .services-band .tg-shot__title { min-height: calc(1lh + var(--space-3)); }
 }
+
+/* ---------- Home projects showcase (spec 005, contracts/projects-showcase.md) ----------
+ * Mosaic of design-system tg-tiles: one placement per visible count (data-count) and slot
+ * (data-slot), so filtering never leaves holes (research.md R2, proposal P20). */
+.projects-showcase { position: relative; isolation: isolate; }
+
+.projects-showcase::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--line);
+  mask: url("/media/decor/services-band.svg") center / min(1200px, 160%) auto no-repeat; }
+.projects-showcase .tg-head { margin-bottom: var(--space-6); }
+.tg-pretitle--light { border-color: var(--brand-text); color: var(--brand-text); }
+.section-action--center { display: flex; justify-content: center; }
+.mosaic { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.mosaic > li { aspect-ratio: 4 / 3; min-width: 0; }
+.mosaic .tg-tile { height: 100%; }
+.mosaic .tg-tile > .tg-media { height: 100%; }
+
+@media (min-width: 768px) {
+  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: var(--mosaic-row); }
+  .mosaic > li { aspect-ratio: auto; }
+  .mosaic:is([data-count="3"], [data-count="5"]) > [data-slot="1"] { grid-row: span 2; }
+  .mosaic[data-count="1"] > [data-slot="1"] { grid-column: 1 / -1; grid-row: span 2; }
+}
+
+@media (min-width: 1024px) {
+  .mosaic { grid-template-rows: repeat(2, var(--mosaic-row)); grid-auto-rows: var(--mosaic-row); }
+  .mosaic > li { grid-row: auto; }
+  .mosaic[data-count="6"] { grid-template-columns: 1fr 1.15fr .85fr .85fr; }
+  .mosaic[data-count="6"] > [data-slot="1"] { grid-area: 1 / 1; }
+  .mosaic[data-count="6"] > [data-slot="2"] { grid-area: 2 / 1; }
+  .mosaic[data-count="6"] > [data-slot="3"] { grid-area: 1 / 2 / 3 / 3; }
+  .mosaic[data-count="6"] > [data-slot="4"] { grid-area: 1 / 3 / 2 / 5; }
+  .mosaic[data-count="6"] > [data-slot="5"] { grid-area: 2 / 3; }
+  .mosaic[data-count="6"] > [data-slot="6"] { grid-area: 2 / 4; }
+  .mosaic[data-count="5"] { grid-template-columns: 1fr 1.15fr 1fr; }
+  .mosaic[data-count="5"] > [data-slot="1"] { grid-area: 1 / 1; }
+  .mosaic[data-count="5"] > [data-slot="2"] { grid-area: 2 / 1; }
+  .mosaic[data-count="5"] > [data-slot="3"] { grid-area: 1 / 2 / 3 / 3; }
+  .mosaic[data-count="5"] > [data-slot="4"] { grid-area: 1 / 3; }
+  .mosaic[data-count="5"] > [data-slot="5"] { grid-area: 2 / 3; }
+  .mosaic[data-count="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mosaic[data-count="4"] > [data-slot="1"] { grid-area: 1 / 1 / 3 / 2; }
+  .mosaic[data-count="4"] > [data-slot="2"] { grid-area: 1 / 2; }
+  .mosaic[data-count="4"] > [data-slot="3"] { grid-area: 2 / 2; }
+  .mosaic[data-count="4"] > [data-slot="4"] { grid-area: 1 / 3 / 3 / 4; }
+  .mosaic[data-count="3"] { grid-template-columns: 1.2fr 1fr; }
+  .mosaic[data-count="3"] > [data-slot="1"] { grid-area: 1 / 1 / 3 / 2; }
+  .mosaic[data-count="3"] > [data-slot="2"] { grid-area: 1 / 2; }
+  .mosaic[data-count="3"] > [data-slot="3"] { grid-area: 2 / 2; }
+  .mosaic[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mosaic[data-count="2"] > [data-slot] { grid-row: 1 / 3; }
+  .mosaic[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+  .mosaic[data-count="1"] > [data-slot="1"] { grid-area: 1 / 1 / 3 / 2; }
+}
+
+/* Showcase tiles (spec 005 US2, research.md R3, proposal P21): photo-only design-system tg-tile.
+ * The overlay uses brand-text (white text 7.3:1) instead of brand (4.24:1); the caption is the
+ * link's text, shown on hover/focus and always on touch screens on a near-solid night band. */
+.projects-showcase .tg-tile::after { background: var(--brand-text); }
+.projects-showcase .tg-tile:is(:hover, :focus-visible)::after { opacity: .9; }
+
+.tile-caption { position: absolute; inset: auto 0 0; z-index: 2; display: grid; gap: var(--space-1);
+  padding: var(--space-4) var(--space-5); color: var(--on-brand); opacity: 0; transition: opacity .25s ease; }
+
+.tile-caption__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  font-size: var(--type-sm); font-weight: 500; line-height: 1.35; }
+.tile-caption__meta { overflow: hidden; font-size: var(--type-xs); text-overflow: ellipsis; white-space: nowrap; }
+.projects-showcase .tg-tile:is(:hover, :focus-visible) .tile-caption { opacity: 1; }
+
+@media (hover: none) {
+  .tile-caption { opacity: 1; background: color-mix(in srgb, var(--night) 85%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-caption { transition: none; }
+}
+
+/* Showcase filter pills: centred like the reference (spec 005 US3). */
+.projects-showcase .filter-tabs { display: flex; justify-content: center; margin-bottom: var(--space-6); }
+.projects-showcase .filter-tabs .tg-tabs { justify-content: center; }

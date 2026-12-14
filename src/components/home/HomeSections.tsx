@@ -1,9 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ProjectCard as Card } from "@/db/queries/projects";
 import type { MediaInfo } from "@/db/queries/shared";
 import type { TitledText } from "@/db/schema";
-import { ProjectCard } from "../projects/ProjectCard";
 import { Disc } from "../shared/Icon";
 import { Media } from "../shared/Media";
 import { Prose } from "../shared/Prose";
@@ -36,30 +34,6 @@ export function WhyChoose({ items, title = "A Dependable Engineering Partner" }:
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-export function FeaturedProjects({ projects }: { projects: Card[] }) {
-  if (!projects.length) return null;
-  return (
-    <section className="section container" aria-labelledby="featured-title">
-      <SectionHeader
-        eyebrow="Our projects"
-        title="Engineering Experience in Action"
-        id="featured-title"
-        lead="Our project experience spans commercial facilities, hospitality establishments, corporate offices, and industrial environments. Explore selected projects that demonstrate our technical capabilities and commitment to quality execution."
-      />
-      <div className="grid grid--3">
-        {projects.map((p) => (
-          <ProjectCard key={p.slug} project={p} />
-        ))}
-      </div>
-      <p className="section-action">
-        <Link className="tg-btn" href="/projects">
-          Explore Our Projects <Disc />
-        </Link>
-      </p>
     </section>
   );
 }

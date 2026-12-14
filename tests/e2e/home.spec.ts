@@ -383,3 +383,188 @@ test.describe("home services band look (spec 004 US2)", () => {
     await ctx.close();
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Spec 005: home projects showcase (contracts/projects-showcase.md)
+const FEATURED = [
+  ["split-air-conditioning-installation-epe", "Split Air Conditioning Installation", "Epe"],
+  ["electrical-installation-of-package-units-warri", "Electrical Installation of Package Units", "Warri"],
+  ["dehumidifier-installation-ibadan", "Dehumidifier Installation", "Ibadan"],
+  ["chiller-consultation-and-repair-ekot-ekpene", "Chiller Consultation and Repair", "Ekot Ekpene"],
+  ["chilled-water-system-installation-ado-ekiti", "Chilled Water System Installation", "Ado-Ekiti"],
+  ["central-air-conditioning-installation-port-harcourt", "Central Air Conditioning System Installation", "Port Harcourt"],
+] as const;
+const showcase = (page: Page) => page.locator("section.projects-showcase");
+const tiles = (page: Page) => showcase(page).locator("ul.mosaic > li:not([hidden])");
+const boxes = (page: Page) =>
+  tiles(page).evaluateAll((els) => els.map((e) => {
+    const r = e.getBoundingClientRect();
+    return { slot: Number(e.getAttribute("data-slot")), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), w: r.width, h: r.height };
+  }));
+/** Tiles must not overlap and must fill a rectangle (straight outer edges, no holes). */
+function expectSolidBlock(b: Awaited<ReturnType<typeof boxes>>, gap = 24) {
+  const top = Math.min(...b.map((x) => x.top)), bottom = Math.max(...b.map((x) => x.bottom));
+  const left = Math.min(...b.map((x) => x.left)), right = Math.max(...b.map((x) => x.right));
+  for (const a of b) for (const c of b) if (a !== c)
+    expect(a.right <= c.left + 1 || c.right <= a.left + 1 || a.bottom <= c.top + 1 || c.bottom <= a.top + 1, "tiles overlap").toBe(true);
+  // Area check: tiles plus gaps cover the bounding block (allowing for the gap lines).
+  const area = b.reduce((s, x) => s + x.w * x.h, 0);
+  expect(area / ((right - left) * (bottom - top))).toBeGreaterThan(1 - (gap * 4) / Math.min(right - left, bottom - top));
+}
+
+test.describe("home projects showcase look (spec 005 US1)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("label, heading, six tiles in slots and Explore Our Projects", async ({ page }) => {
+    await page.goto("/");
+    const s = showcase(page);
+    await expect(s).toHaveAttribute("aria-labelledby", "featured-title");
+    await expect(s.locator("#featured-title")).toHaveText("Engineering Experience in Action");
+    await expect(s.locator(".tg-pretitle")).toHaveText(/Our Projects/i);
+    await expect(s.locator("ul.mosaic")).toHaveAttribute("data-count", "6");
+    expect(await tiles(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-slot")))).toEqual(["1", "2", "3", "4", "5", "6"]);
+    await expect(s.locator(".tg-media--light")).toHaveCount(6); // no photos in fixtures → placeholders
+    await expect(s.getByRole("link", { name: "Explore Our Projects" })).toHaveAttribute("href", "/projects");
+  });
+
+  test("desktop: two-row mosaic with tall and wide tiles and straight edges", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const b = await boxes(page);
+    expect(b).toHaveLength(6);
+    expect(Math.max(...b.map((x) => x.right))).toBeLessThanOrEqual(1280);
+    const rowTops = new Set(b.map((x) => x.top));
+    expect(rowTops.size).toBe(2);
+    const by = (n: number) => b.find((x) => x.slot === n)!;
+    expect(by(3).h / by(1).h).toBeGreaterThan(1.9); // tall
+    expect(by(4).w / by(5).w).toBeGreaterThan(1.9); // wide
+    expectSolidBlock(b);
+  });
+
+  test("tablet: two columns; phone: one column, no overflow at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/");
+    expect(new Set((await boxes(page)).map((x) => x.left)).size).toBe(2);
+    expectSolidBlock(await boxes(page));
+    await page.setViewportSize({ width: 360, height: 800 });
+    expect(new Set((await boxes(page)).map((x) => x.left)).size).toBe(1);
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
+
+test.describe("home projects showcase tiles (spec 005 US2)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport/context set per test"));
+  const caption = (page: Page, i: number) => tiles(page).nth(i).locator(".tile-caption");
+  const overlay = (page: Page, i: number) =>
+    tiles(page).nth(i).locator(".tg-tile").evaluate((a) => getComputedStyle(a, "::after").opacity);
+
+  test("each tile is a link named by title and location, to its project", async ({ page }) => {
+    await page.goto("/");
+    for (const [i, [slug, title, location]] of FEATURED.entries()) {
+      const link = tiles(page).nth(i).getByRole("link");
+      await expect(link).toHaveAccessibleName(new RegExp(`${title}.*${location}`));
+      await expect(link).toHaveAttribute("href", `/projects/${slug}`);
+    }
+  });
+
+  test("hover and keyboard focus show the same overlay and caption, on that tile only", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await showcase(page).scrollIntoViewIfNeeded();
+    await expect(caption(page, 0)).toHaveCSS("opacity", "0");
+    await tiles(page).nth(0).hover();
+    await expect(caption(page, 0)).toHaveCSS("opacity", "1");
+    await expect(caption(page, 1)).toHaveCSS("opacity", "0");
+    const hovered = await overlay(page, 0);
+    expect(Number(hovered)).toBeGreaterThan(0.8);
+    await page.mouse.move(0, 0);
+    await tiles(page).nth(1).getByRole("link").focus();
+    await page.keyboard.press("Tab");
+    await expect(tiles(page).nth(2).getByRole("link")).toBeFocused();
+    await expect(caption(page, 2)).toHaveCSS("opacity", "1");
+    expect(await overlay(page, 2)).toBe(hovered);
+    const outline = await tiles(page).nth(2).locator(".tg-tile").evaluate((a) => getComputedStyle(a).outlineStyle);
+    expect(outline).not.toBe("none");
+  });
+
+  test("captions stay inside their tiles at 1280px", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const out = await tiles(page).evaluateAll((els) => els.filter((li) => {
+      const t = li.getBoundingClientRect(), c = li.querySelector(".tile-caption")!.getBoundingClientRect();
+      return c.left < t.left - 1 || c.right > t.right + 1 || c.top < t.top - 1 || c.bottom > t.bottom + 1;
+    }).length);
+    expect(out).toBe(0);
+  });
+
+  test("touch screens show captions without hover", async ({ browser }) => {
+    const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    for (let i = 0; i < 6; i++) await expect(caption(page, i)).toHaveCSS("opacity", "1");
+    await ctx.close();
+  });
+
+  test("reduced motion: no overlay or caption transition", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const t = await tiles(page).nth(0).locator(".tile-caption").evaluate((e) => ({ prop: getComputedStyle(e).transitionProperty, dur: getComputedStyle(e).transitionDuration }));
+    // No transition, or the site-wide reduced-motion rule's 0.01ms duration.
+    expect(t.prop === "none" || t.dur.split(",").every((d) => parseFloat(d) <= 0.01)).toBe(true);
+    await ctx.close();
+  });
+});
+
+test.describe("home projects showcase filters (spec 005 US3)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+  const pills = (page: Page) => showcase(page).locator(".filter-tabs a.tg-tab");
+  const status = (page: Page) => showcase(page).locator("[data-showcase-status]");
+
+  test("pills are All, Electrical, Mechanical, HVAC; filtering re-forms the mosaic", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    expect((await pills(page).allTextContents()).map((t) => t.trim())).toEqual(["All", "Electrical", "Mechanical", "HVAC"]);
+    await expect(pills(page).first()).toHaveAttribute("aria-current", "true");
+
+    await pills(page).filter({ hasText: "HVAC" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(showcase(page).locator("ul.mosaic")).toHaveAttribute("data-count", "5");
+    await expect(tiles(page)).toHaveCount(5);
+    expect(await tiles(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-slot")))).toEqual(["1", "2", "3", "4", "5"]);
+    await expect(pills(page).filter({ hasText: "HVAC" })).toHaveAttribute("aria-current", "true");
+    await expect(pills(page).first()).not.toHaveAttribute("aria-current", /.*/);
+    await expect(status(page)).toHaveText("Showing 5 projects: HVAC");
+    expectSolidBlock(await boxes(page));
+
+    await pills(page).filter({ hasText: "Electrical" }).click();
+    await expect(tiles(page)).toHaveCount(1);
+    await expect(status(page)).toHaveText("Showing 1 project: Electrical");
+    const one = (await boxes(page))[0]!;
+    const grid = await showcase(page).locator("ul.mosaic").boundingBox();
+    expect(Math.abs(one.w - grid!.width)).toBeLessThan(2);
+
+    await pills(page).filter({ hasText: "All" }).click();
+    await expect(tiles(page)).toHaveCount(6);
+  });
+
+  test("tablet: a single filtered tile spans the full width (no empty cell)", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/");
+    await pills(page).filter({ hasText: "Mechanical" }).click();
+    await expect(tiles(page)).toHaveCount(1);
+    const one = (await boxes(page))[0]!;
+    const grid = await showcase(page).locator("ul.mosaic").boundingBox();
+    expect(Math.abs(one.w - grid!.width)).toBeLessThan(2);
+    await pills(page).filter({ hasText: "HVAC" }).click();
+    expectSolidBlock(await boxes(page));
+  });
+});
+
+test("projects showcase filters without JavaScript go to the Projects page (spec 005)", async ({ page }, info) => {
+  test.skip(info.project.name !== "no-js");
+  await page.goto("/");
+  await page.locator("section.projects-showcase .filter-tabs a", { hasText: "HVAC" }).click();
+  await expect(page).toHaveURL(/\/projects\/category\/hvac$/);
+});
