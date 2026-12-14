@@ -9,8 +9,7 @@ Projects" grid in `specs/001-corporate-website/contracts/routes.md` "Home".
 <section class="section container projects-showcase" aria-labelledby="featured-title">
   <div class="tg-head tg-head--center">
     <span class="tg-pretitle tg-pretitle--light">Our Projects</span>
-    <h2 class="tg-head__title" id="featured-title">Engineering Experience in Action</h2>
-    <p class="tg-head__lead">…brief introduction…</p>
+    <h2 class="tg-head__title" id="featured-title">Engineering Excellence in Every Project.</h2>
   </div>
   <nav class="filter-tabs" aria-label="Filter featured projects by service">
     <ul class="tg-tabs plain-list">
@@ -37,6 +36,7 @@ Projects" grid in `specs/001-corporate-website/contracts/routes.md` "Home".
 </section>
 ```
 
+- No introduction paragraph under the heading (removed at the owner's request, 2026-12-14).
 - Accessible name of each tile link = title + location (caption text).
 - `aria-current="true"` marks the current filter (not the current page); without JavaScript the
   pills are plain links to the Projects page.

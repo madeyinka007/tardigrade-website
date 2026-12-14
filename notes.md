@@ -278,11 +278,12 @@ open the Projects page filtered the same way. One "Explore Our Projects" button 
 
 **Label:** Our Projects
 
-**Heading:** Engineering Experience in Action
+**Heading:** Engineering Excellence in Every Project. (changed at the owner's request, 2026-12-14; formerly "Engineering Experience in Action")
 
-**Supporting copy:**
+**Supporting copy:** removed from the home page at the owner's request (2026-12-14); the section shows
+the label, heading, filters and tiles only. Former wording, for reference:
 
-Our project experience spans commercial facilities, hospitality establishments, corporate offices, and industrial environments. Explore selected projects that demonstrate our technical capabilities and commitment to quality execution.
+> Our project experience spans commercial facilities, hospitality establishments, corporate offices, and industrial environments. Explore selected projects that demonstrate our technical capabilities and commitment to quality execution.
 
 Display selected projects using authentic project photographs.
 

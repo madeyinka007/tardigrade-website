@@ -21,7 +21,7 @@ const DEFAULT_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
  * caption shows on hover, focus and touch, and service-category filter pills that are plain links
  * without JavaScript and filter in place with it (ProjectsShowcaseEnhancer).
  */
-export function ProjectsShowcase({ projects, filters, lead }: { projects: ProjectCard[]; filters: ProjectFilter[]; lead: string }) {
+export function ProjectsShowcase({ projects, filters }: { projects: ProjectCard[]; filters: ProjectFilter[] }) {
   if (!projects.length) return null;
   const showFilters = filters.length > 2; // "All" plus at least two categories
   return (
@@ -29,9 +29,8 @@ export function ProjectsShowcase({ projects, filters, lead }: { projects: Projec
       <div className="tg-head tg-head--center">
         <span className="tg-pretitle tg-pretitle--light">Our Projects</span>
         <h2 className="tg-head__title" id="featured-title">
-          Engineering Experience in Action
+          Engineering Excellence in Every Project.
         </h2>
-        <p className="tg-head__lead">{lead}</p>
       </div>
       {showFilters && (
         <nav className="filter-tabs" aria-label="Filter featured projects by service">

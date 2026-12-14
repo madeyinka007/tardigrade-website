@@ -28,11 +28,7 @@ export default async function HomePage() {
         services={services}
         lead="We provide integrated engineering services designed to meet the operational requirements of modern buildings, commercial facilities, and industrial environments."
       />
-      <ProjectsShowcase
-        projects={projects}
-        filters={featuredFilters}
-        lead="Our project experience spans commercial facilities, hospitality establishments, corporate offices, and industrial environments. Explore selected projects that demonstrate our technical capabilities and commitment to quality execution."
-      />
+      <ProjectsShowcase projects={projects} filters={featuredFilters} />
       <Clients clients={clients} />
       <QualitySafety heading={settings.qualityHeading} body={settings.qualityBody} />
       <CtaBand heading={settings.finalCtaHeading} body={settings.finalCtaBody} cta={{ label: "Discuss Your Project", href: "/contact" }} id="final-cta" />

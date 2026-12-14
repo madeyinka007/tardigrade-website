@@ -47,7 +47,7 @@ test.describe("home (US1, FR-007)", () => {
     const order = [
       "Engineering Expertise. Reliable Execution.",
       "Comprehensive Engineering Solutions",
-      "Engineering Experience in Action",
+      "Engineering Excellence in Every Project.",
       "Quality and Safety at Every Stage",
       "Have an Engineering Project in Mind?",
     ];
@@ -419,7 +419,8 @@ test.describe("home projects showcase look (spec 005 US1)", () => {
     await page.goto("/");
     const s = showcase(page);
     await expect(s).toHaveAttribute("aria-labelledby", "featured-title");
-    await expect(s.locator("#featured-title")).toHaveText("Engineering Experience in Action");
+    await expect(s.locator("#featured-title")).toHaveText("Engineering Excellence in Every Project.");
+    await expect(s.locator(".tg-head__lead")).toHaveCount(0); // subtitle removed at the owner's request (2026-12-14)
     await expect(s.locator(".tg-pretitle")).toHaveText(/Our Projects/i);
     await expect(s.locator("ul.mosaic")).toHaveAttribute("data-count", "6");
     expect(await tiles(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-slot")))).toEqual(["1", "2", "3", "4", "5", "6"]);
