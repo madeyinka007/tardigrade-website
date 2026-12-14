@@ -264,6 +264,17 @@ Communicate the company's differentiating strengths using five key principles:
 
 ### Section 5: Featured Projects
 
+**Layout (spec 005):** a light section with a faint line drawing, the label "Our Projects" in an
+outlined pill, the centred heading and introduction, filter pills ("All" plus each service category
+that has a featured project, in the services' order; currently All, Electrical, Mechanical, HVAC),
+and a mosaic of photo-only tiles in mixed sizes (small, tall and wide, two rows with straight
+edges). Hovering or focusing a tile shows the brand overlay with an arrow and the project name and
+location; on touch screens the name and location are always shown. Tiles without an approved
+photograph show the neutral placeholder. Filtering happens in place; without JavaScript the pills
+open the Projects page filtered the same way. One "Explore Our Projects" button below.
+
+**Label:** Our Projects
+
 **Heading:** Engineering Experience in Action
 
 **Supporting copy:**
