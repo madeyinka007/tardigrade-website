@@ -46,3 +46,24 @@ test("home projects showcase on a touch screen (captions visible): no serious is
   expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   await ctx.close();
 });
+
+for (const w of [1280, 360]) {
+  test(`home clients section at ${w}px: no serious issues (spec 006)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    await page.locator("#clients-section").scrollIntoViewIfNeeded();
+    const results = await new AxeBuilder({ page }).include(".clients-section").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  });
+}
+
+for (const w of [1280, 360]) {
+  test(`home client logo grid with 7 fixture clients at ${w}px: no serious issues (spec 006)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    await expect(page.locator(".logo-grid > li:not(.logo-grid__fill)")).toHaveCount(7);
+    await page.locator(".logo-grid").scrollIntoViewIfNeeded();
+    const results = await new AxeBuilder({ page }).include(".logo-grid").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  });
+}

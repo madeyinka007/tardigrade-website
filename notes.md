@@ -300,7 +300,24 @@ CTA: Explore Our Projects
 
 ### Section 6: Our Clients
 
+**Layout (spec 006):** on the light page background, the label "Our Clients" in an outlined pill and
+the heading at the top left, with round previous/next buttons at the top right (shown only when the
+row scrolls, on tablets and phones). Below, four numbered commitments in a row along a thin line
+that runs the full page width: each has a large white icon disc above the line, a dot on the line,
+its numbered title and a one-sentence description. Pointing at a commitment turns its disc and dot
+the brand colour. Below that, a grid of client logos (5 per row on desktop, blank cells completing
+the last row) inside a rounded outline, in grey until pointed at; a client approved by name only appears as text. The grid appears
+only for clients who have approved the use of their name in writing; the commitments always show.
+The supporting line below is not displayed.
+
 **Heading:** Trusted Across Different Industries
+
+**Commitments** (titles from the owner, 2026-12-14; descriptions drafted, pending company sign-off):
+
+1. **Quality:** Structured quality checks and inspection at every stage of the work.
+2. **Compliance:** Installations that follow applicable codes, standards and safety rules.
+3. **Delivery:** Planned schedules, clear communication and handover on agreed dates.
+4. **Cost Saving:** Efficient designs and maintenance that help reduce running costs.
 
 **Supporting copy:**
 
@@ -322,6 +339,9 @@ Showcase available client logos and names, including:
 Only use approved client logos and accurately represent the company's relationship with each organisation.
 
 ### Section 7: Quality, Health and Safety
+
+**Removed from the home page at the owner's request (2026-12-14).** The wording below is kept in
+`content/home.yaml` for reference only; the About page's standards section is unchanged.
 
 **Heading:** Quality and Safety at Every Stage
 

@@ -48,14 +48,15 @@ test.describe("home (US1, FR-007)", () => {
       "Engineering Expertise. Reliable Execution.",
       "Comprehensive Engineering Solutions",
       "Engineering Excellence in Every Project.",
-      "Quality and Safety at Every Stage",
+      "Trusted Across Different Industries",
       "Have an Engineering Project in Mind?",
     ];
     const idx = order.map((h) => headings.indexOf(h));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
-    await expect(page.getByRole("heading", { name: "Trusted Across Different Industries" })).toHaveCount(1); // fixture client approved
+    await expect(page.getByRole("heading", { name: "Trusted Across Different Industries" })).toHaveCount(1); // always shown since spec 006 (commitments)
     await expect(page.getByRole("heading", { name: "A Dependable Engineering Partner" })).toHaveCount(0); // removed at the owner's request (2026-12-14)
+    await expect(page.getByRole("heading", { name: "Quality and Safety at Every Stage" })).toHaveCount(0); // removed at the owner's request (2026-12-14)
   });
 
   test("slider: prev/next, dots, arrow keys, pause; hidden slides are inert", async ({ page }, info) => {
@@ -568,4 +569,191 @@ test("projects showcase filters without JavaScript go to the Projects page (spec
   await page.goto("/");
   await page.locator("section.projects-showcase .filter-tabs a", { hasText: "HVAC" }).click();
   await expect(page).toHaveURL(/\/projects\/category\/hvac$/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Spec 006: home clients section (contracts/clients-section.md)
+const COMMITMENTS = ["01. Quality", "02. Compliance", "03. Delivery", "04. Cost Saving"];
+const clientsSec = (page: Page) => page.locator("section#clients-section");
+const commitments = (page: Page) => clientsSec(page).locator("ol.commitments__row > li.commitment");
+const brand = (page: Page) =>
+  page.evaluate(() => {
+    const d = document.createElement("div");
+    d.style.color = "var(--brand)";
+    document.body.append(d);
+    const c = getComputedStyle(d).color;
+    d.remove();
+    return c;
+  });
+const fullyVisible = (page: Page) =>
+  commitments(page).evaluateAll((els) => {
+    const vp = els[0]!.parentElement!.getBoundingClientRect();
+    return els.filter((e) => { const r = e.getBoundingClientRect(); return r.left >= vp.left - 1 && r.right <= vp.right + 1; }).length;
+  });
+
+test.describe("home clients section commitments (spec 006 US1)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("pill, heading, no lead, four numbered commitments in order", async ({ page }) => {
+    await page.goto("/");
+    const sec = clientsSec(page);
+    await expect(sec).toHaveAttribute("aria-labelledby", "clients-title");
+    await expect(sec.locator("#clients-title")).toHaveText("Trusted Across Different Industries");
+    await expect(sec.locator(".tg-pretitle")).toHaveText(/Our Clients/i);
+    await expect(sec.locator(".tg-head__lead")).toHaveCount(0);
+    await expect(commitments(page)).toHaveCount(4);
+    expect((await commitments(page).locator("h3").allTextContents()).map((t) => t.trim())).toEqual(COMMITMENTS);
+    for (let i = 0; i < 4; i++) await expect(commitments(page).nth(i).locator("p")).not.toBeEmpty();
+  });
+
+  test("desktop: one row on a full-width line, dots on the line, descriptions ≤ 2 lines, no buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await clientsSec(page).scrollIntoViewIfNeeded();
+    expect(await fullyVisible(page)).toBe(4);
+    const m = await page.evaluate(() => {
+      const wrap = document.querySelector(".commitments")!;
+      const line = getComputedStyle(wrap, "::before");
+      const wr = wrap.getBoundingClientRect();
+      const lineY = wr.top + parseFloat(line.top) + parseFloat(line.height) / 2;
+      const dots = [...document.querySelectorAll(".commitment__dot")].map((d) => { const r = d.getBoundingClientRect(); return r.top + r.height / 2; });
+      const tops = [...document.querySelectorAll(".commitment")].map((e) => Math.round(e.getBoundingClientRect().top));
+      const lines = [...document.querySelectorAll(".commitment p")].map((p) => {
+        const range = document.createRange();
+        range.selectNodeContents(p);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      });
+      return { lineY, lineW: parseFloat(line.width), dots, tops, lines, vw: document.documentElement.clientWidth };
+    });
+    for (const y of m.dots) expect(Math.abs(y - m.lineY)).toBeLessThanOrEqual(1);
+    expect(new Set(m.tops).size).toBe(1);
+    expect(m.lineW).toBeGreaterThanOrEqual(m.vw - 1);
+    for (const l of m.lines) expect(l).toBeLessThanOrEqual(2);
+    await expect(clientsSec(page).getByRole("button", { name: "Next commitments" })).toBeHidden();
+    await expect(clientsSec(page).getByRole("button", { name: "Previous commitments" })).toBeHidden();
+  });
+
+  test("hover turns that commitment's disc and dot brand, others unchanged", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const b = await brand(page);
+    const third = commitments(page).nth(2);
+    await third.hover();
+    await expect(third.locator(".commitment__disc")).toHaveCSS("background-color", b);
+    await expect(third.locator(".commitment__dot")).toHaveCSS("background-color", b);
+    await expect(commitments(page).nth(0).locator(".commitment__disc")).not.toHaveCSS("background-color", b);
+  });
+
+  test("phone: buttons step one item and disable at the ends", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    const prev = clientsSec(page).getByRole("button", { name: "Previous commitments" });
+    const next = clientsSec(page).getByRole("button", { name: "Next commitments" });
+    await clientsSec(page).scrollIntoViewIfNeeded();
+    await expect(next).toBeVisible();
+    await expect(prev).toBeDisabled();
+    expect(await fullyVisible(page)).toBe(1);
+    for (let i = 0; i < 3; i++) {
+      await expect(next).toBeEnabled();
+      await next.click();
+      await page.waitForTimeout(450);
+      await expect(commitments(page).nth(i + 1)).toBeInViewport({ ratio: 1 });
+    }
+    await expect(next).toBeDisabled();
+    await expect(prev).toBeEnabled();
+  });
+
+  for (const w of [320, 768, 1920]) {
+    test(`no page overflow and all commitments reachable at ${w}px (SC-002)`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+      for (let i = 0; i < 4; i++) {
+        const item = commitments(page).nth(i);
+        await item.scrollIntoViewIfNeeded();
+        await expect(item.locator("h3")).toBeInViewport({ ratio: 1 });
+        await expect(item.locator("p")).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
+
+  test("reduced motion: no colour transition on the disc", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const tr = await commitments(page).first().locator(".commitment__disc").evaluate((e) => {
+      const cs = getComputedStyle(e);
+      return { prop: cs.transitionProperty, dur: Math.max(...cs.transitionDuration.split(",").map((d) => parseFloat(d))) };
+    });
+    expect(tr.prop === "none" || tr.dur <= 0.01).toBe(true);
+    await ctx.close();
+  });
+});
+
+test("clients commitments without JavaScript: buttons hidden, row focusable and scrollable (spec 006)", async ({ page }, info) => {
+  test.skip(info.project.name !== "no-js");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await expect(clientsSec(page).getByRole("button", { name: "Next commitments" })).toBeHidden();
+  await expect(commitments(page)).toHaveCount(4);
+  const vp = clientsSec(page).locator("ol.commitments__row");
+  await expect(vp).toHaveAttribute("tabindex", "0");
+  await expect(vp).toHaveAttribute("aria-label", "Our commitments");
+  expect(await vp.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+});
+
+const CLIENT_NAMES = [
+  "Fixture Approved Client", "Fixture Client Alpha", "Fixture Client Bravo", "Fixture Client Charlie",
+  "Fixture Client Delta", "Fixture Client Echo", "Fixture Name Only Client",
+];
+const logoCells = (page: Page) => clientsSec(page).locator("ul.logo-grid > li:not(.logo-grid__fill)");
+const gridRows = (page: Page) =>
+  clientsSec(page).locator("ul.logo-grid > li").evaluateAll((all) => {
+    const els = all.filter((e) => e.getBoundingClientRect().width > 0); // visible cells, including blanks
+    const g = els[0]!.parentElement!.getBoundingClientRect();
+    const cells = els.map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), right: r.right, h: Math.round(r.height) }; });
+    const rows = [...new Set(cells.map((c) => c.top))].map((top) => cells.filter((c) => c.top === top));
+    return {
+      rows: rows.map((r) => ({ n: r.length, lefts: r.map((c) => c.left), left: Math.min(...r.map((c) => c.left)), right: Math.max(...r.map((c) => c.right)) })),
+      heights: cells.map((c) => c.h), gl: g.left, gr: g.right,
+    };
+  });
+
+test.describe("home clients logo grid (spec 006 US2)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("approved clients in name order; logos named and grey, name-only client as text", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await expect(logoCells(page)).toHaveCount(7);
+    expect((await logoCells(page).evaluateAll((els) => els.map((e) => (e.querySelector("img")?.getAttribute("alt") ?? e.textContent ?? "").trim())))).toEqual(CLIENT_NAMES);
+    await expect(logoCells(page).last().locator("img")).toHaveCount(0);
+    await expect(logoCells(page).last()).toHaveText("Fixture Name Only Client");
+    const logo = logoCells(page).nth(1).locator("img");
+    await logo.scrollIntoViewIfNeeded();
+    expect(await logo.evaluate((e) => getComputedStyle(e).filter)).toContain("grayscale");
+    await logoCells(page).nth(1).hover();
+    await expect(logo).toHaveCSS("filter", "none");
+  });
+
+  for (const [w, perRow] of [[1280, [5, 5]], [800, [3, 3, 3]], [360, [2, 2, 2, 2]]] as const) {
+    test(`${w}px: full rows of ${perRow[0]} (blanks complete the last), columns aligned, straight edges`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto("/");
+      const g = await gridRows(page);
+      expect(g.rows.map((r) => r.n)).toEqual([...perRow]);
+      for (const r of g.rows) {
+        expect(Math.abs(r.left - (g.gl + 1))).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.right - (g.gr - 1))).toBeLessThanOrEqual(1);
+      }
+      for (const r of g.rows) expect(r.lefts).toEqual(g.rows[0]!.lefts); // dividers line up across rows
+      expect(new Set(g.heights).size).toBe(1);
+    });
+  }
+
+  test("no page overflow at 320px with the grid", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
 });

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { MediaInfo } from "@/db/queries/shared";
 import type { TitledText } from "@/db/schema";
@@ -34,42 +33,6 @@ export function WhyChoose({ items, title = "A Dependable Engineering Partner" }:
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-/** Hidden entirely when no client name is approved (FR-032). */
-export function Clients({ clients }: { clients: { name: string; logo?: MediaInfo }[] }) {
-  if (!clients.length) return null;
-  return (
-    <section className="section container" aria-labelledby="clients-title">
-      <SectionHeader
-        eyebrow="Our clients"
-        title="Trusted Across Different Industries"
-        id="clients-title"
-        lead="We have provided engineering services to organisations across hospitality, manufacturing, commercial, and institutional sectors."
-      />
-      <ul className="client-list">
-        {clients.map((c) => (
-          <li key={c.name}>{c.logo ? <Image src={c.logo.src} alt={c.name} width={c.logo.width} height={c.logo.height} sizes="200px" /> : c.name}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function QualitySafety({ heading, body }: { heading: string; body: string }) {
-  return (
-    <section className="section container" aria-labelledby="quality-title">
-      <div className="tg-card split">
-        <SectionHeader eyebrow="Quality, health and safety" title={heading} id="quality-title" />
-        <div className="stack">
-          <p className="lead">{body}</p>
-          <Link className="tg-btn" href="/about#standards">
-            Learn About Our Standards <Disc />
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }

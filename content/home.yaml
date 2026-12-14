@@ -43,3 +43,19 @@ finalCtaBody: >-
   Whether you require a new installation, engineering consultation, system upgrade, or ongoing
   maintenance, our team is ready to understand your requirements and recommend an appropriate
   solution.
+# Spec 006: the four commitments in the "Our Clients" section. Titles from the owner (2026-12-14);
+# descriptions drafted for company sign-off before launch (one sentence, ≤ 12 words, ≤ 72 characters).
+commitmentsCopyStatus: pending-signoff
+commitments:
+  - title: Quality
+    description: Structured quality checks and inspection at every stage of the work.
+    icon: quality
+  - title: Compliance
+    description: Installations that follow applicable codes, standards and safety rules.
+    icon: compliance
+  - title: Delivery
+    description: Planned schedules, clear communication and handover on agreed dates.
+    icon: delivery
+  - title: Cost Saving
+    description: Efficient designs and maintenance that help reduce running costs.
+    icon: cost-saving

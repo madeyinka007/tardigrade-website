@@ -1,5 +1,6 @@
 import { HeroSlider } from "@/components/home/HeroSlider";
-import { Clients, IntroSplit, QualitySafety } from "@/components/home/HomeSections";
+import { ClientsSection } from "@/components/home/ClientsSection";
+import { IntroSplit } from "@/components/home/HomeSections";
 import { ProjectsShowcase } from "@/components/home/ProjectsShowcase";
 import { ServicesCarousel } from "@/components/home/ServicesCarousel";
 import { CtaBand } from "@/components/shared/CtaBand";
@@ -29,8 +30,7 @@ export default async function HomePage() {
         lead="We provide integrated engineering services designed to meet the operational requirements of modern buildings, commercial facilities, and industrial environments."
       />
       <ProjectsShowcase projects={projects} filters={featuredFilters} />
-      <Clients clients={clients} />
-      <QualitySafety heading={settings.qualityHeading} body={settings.qualityBody} />
+      <ClientsSection commitments={settings.commitments} clients={clients} />
       <CtaBand heading={settings.finalCtaHeading} body={settings.finalCtaBody} cta={{ label: "Discuss Your Project", href: "/contact" }} id="final-cta" />
     </>
   );

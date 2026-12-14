@@ -1,1 +1,9 @@
 - { slug: fixture-approved-client, name: Fixture Approved Client, logo: fixture-logo.png, nameApproved: true, logoApproved: true, approvalNote: Test fixture only }
+# Spec 006 (research.md R9): seven approved fixture clients (6 logos, 1 name only) exercise the
+# logo grid's 5 + 2 rows. Test fixtures only; never synced without --fixtures.
+- { slug: fixture-client-alpha, name: Fixture Client Alpha, logo: fixture-logo.png, nameApproved: true, logoApproved: true, approvalNote: Test fixture only }
+- { slug: fixture-client-bravo, name: Fixture Client Bravo, logo: fixture-logo.png, nameApproved: true, logoApproved: true, approvalNote: Test fixture only }
+- { slug: fixture-client-charlie, name: Fixture Client Charlie, logo: fixture-logo.png, nameApproved: true, logoApproved: true, approvalNote: Test fixture only }
+- { slug: fixture-client-delta, name: Fixture Client Delta, logo: fixture-logo.png, nameApproved: true, logoApproved: true, approvalNote: Test fixture only }
+- { slug: fixture-client-echo, name: Fixture Client Echo, logo: fixture-logo.png, nameApproved: true, logoApproved: true, approvalNote: Test fixture only }
+- { slug: fixture-name-only-client, name: Fixture Name Only Client, nameApproved: true, approvalNote: Test fixture only }

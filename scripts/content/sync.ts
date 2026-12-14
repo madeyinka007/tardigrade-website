@@ -53,7 +53,9 @@ export async function syncBundle(db: Db, b: ContentBundle, media: PreparedMedia[
       vision: c.vision, mission: c.mission, coreValues: c.coreValues, hseCommitments: c.hseCommitments, mapUrl: c.mapUrl ?? null, updatedAt: now,
     };
     await tx.insert(t.companyInfo).values(company).onConflictDoUpdate({ target: t.companyInfo.id, set: company });
-    const home = { id: 1, ...b.home!, updatedAt: now };
+    const homeContent = { ...b.home! };
+    delete homeContent.commitmentsCopyStatus; // not stored (spec 006 research.md R5)
+    const home = { id: 1, ...homeContent, updatedAt: now };
     await tx.insert(t.homeSettings).values(home).onConflictDoUpdate({ target: t.homeSettings.id, set: home });
 
     // ---- services
