@@ -1,9 +1,9 @@
 node_modules/
 .next/
-out/
-build/
-dist/
-coverage/
+/out/
+/build/
+/dist/
+/coverage/
 *.log
 .env*
 !.env.example
