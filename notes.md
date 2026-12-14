@@ -71,7 +71,9 @@ Build the website with the following nine primary page types:
 - Services
 - Projects
 - Blog
-- Contact Us
+- Contact
+
+Header call to action: **Get Quote** (opens the enquiry form with the subject "Quote request"). Updated 2026-12-14 (spec 002).
 
 The Services navigation item should provide access to the individual service categories through an appropriate dropdown or navigation interaction.
 
@@ -947,7 +949,7 @@ Create a professional corporate header containing:
 - Company logo.
 - Primary navigation.
 - Services dropdown.
-- Prominent Contact Us CTA.
+- Prominent "Get Quote" CTA.
 - Responsive mobile navigation.
 
 The header should provide straightforward access to the website's primary destinations.
@@ -967,7 +969,7 @@ A short description of Tardigrade Integrated Technology Limited and its engineer
 - Services
 - Projects
 - Blog
-- Contact Us
+- Contact
 
 **Our Services**
 
@@ -999,6 +1001,7 @@ Use relevant calls to action throughout the website:
 - Request a Consultation.
 - Discuss Your Project.
 - Contact Our Team.
+- Get Quote (header only).
 
 Avoid excessive repetition of the same CTA in every section.
 

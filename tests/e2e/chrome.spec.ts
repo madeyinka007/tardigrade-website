@@ -13,6 +13,33 @@ test.describe("global chrome (FR-002, FR-004, FR-005, FR-038)", () => {
     expect(new Set(shapes).size).toBe(1);
   });
 
+  test("primary navigation is exactly the six items in order, with one current item (spec 002 US1)", async ({ page }) => {
+    const nav = () => page.locator('nav[aria-label="Primary"] .tg-nav__links > li > a');
+    for (const [path, current] of [["/", "Home"], ["/projects/fixture-complete-project", "Projects"], ["/blog/fixture-article-03", "Blog"], ["/contact/thank-you", "Contact"]] as const) {
+      await page.goto(path);
+      expect((await nav().allTextContents()).map((t) => t.trim())).toEqual(["Home", "About Us", "Services", "Projects", "Blog", "Contact"]);
+      const currents = page.locator('nav[aria-label="Primary"] a[aria-current="page"]');
+      await expect(currents, path).toHaveCount(1);
+      await expect(currents).toHaveText(current);
+    }
+    expect(await page.locator("#services-menu a").allTextContents()).toEqual(["HVAC Solutions", "Mechanical Engineering", "Electrical Engineering", "Solar Energy Systems", "All Services"]);
+    const mobile = (await page.locator("[data-mobile-nav] .mobile-nav__panel > ul > li > a").allTextContents()).map((t) => t.trim());
+    expect(mobile).toEqual(["Home", "About Us", "Services", "Projects", "Blog", "Contact"]);
+    const quick = (await page.locator('footer nav[aria-labelledby="footer-quick"] a').allTextContents()).map((t) => t.trim());
+    expect(quick).toContain("Contact");
+    expect(quick).not.toContain("Contact Us");
+  });
+
+  test("header does not overflow at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const path of ["/", "/contact", "/services/hvac-solutions"]) {
+      await page.goto(path);
+      await expectNoHorizontalScroll(page);
+      const box = await page.locator(".site-header .tg-nav").boundingBox();
+      expect(box!.width).toBeLessThanOrEqual(320);
+    }
+  });
+
   test("footer has address, three tel: links, mailto, Privacy Policy and no social links", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer.tg-footer");

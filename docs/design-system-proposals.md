@@ -18,3 +18,5 @@ should move into the design system (constitution II). Version reviewed: `1797057
 | P10 | Engineering service glyphs (HVAC, mechanical, electrical, solar) in the two-tone style | Sample glyphs are renovation-themed | Service cards use numbers until drawn |
 | P11 | Remove the Google Fonts `@import` from bundle.css; document self-hosting Jost 400/500 | Third-party request and unused weights | Stripped when vendoring; `fonts.css` |
 | P12 | Meta text and PostNav labels on `page` use `ink-soft` | `ink-muted` is 4.1:1 on `page` | `.article-header .tg-meta`, `.tg-postnav__item small` |
+| P13 | NavBar: allow up to six links when one is "Contact" | Spec 002: owner requires Home, About Us, Services, Projects, Blog, Contact plus a "Get Quote" CTA; fits at 1024px | `src/components/layout/Header.tsx` |
+| P14 | `--type-wordmark-m` (22px) for the wordmark on phones | Wordmark + "Get Quote" + menu button must fit in 288px at 320px | ds-extensions.css (< 768px) |

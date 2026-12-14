@@ -6,7 +6,7 @@ import { submitEnquiry } from "@/app/contact/actions";
 import type { EnquiryState } from "@/lib/enquiry/handler";
 import { FIELD_LABELS, FIELD_ORDER, SERVICE_OPTIONS, validate, readForm, type Field, type Values } from "@/lib/enquiry/schema";
 
-type Props = { preselect?: string; formToken: string; startedAt: number; turnstileSiteKey?: string; phones: string[]; email: string };
+type Props = { preselect?: string; defaultSubject?: string; formToken: string; startedAt: number; turnstileSiteKey?: string; phones: string[]; email: string };
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -22,7 +22,7 @@ function Submit() {
  * Progressively enhanced enquiry form (research.md R5, G3): visible labels, error summary, per-field
  * errors, values kept on error, works without JS through the same Server Action.
  */
-export function EnquiryForm({ preselect, formToken, startedAt, turnstileSiteKey, phones, email }: Props) {
+export function EnquiryForm({ preselect, defaultSubject, formToken, startedAt, turnstileSiteKey, phones, email }: Props) {
   const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, { status: "idle" });
   const [clientErrors, setClientErrors] = useState<Partial<Record<Field, string>>>({});
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -66,12 +66,12 @@ export function EnquiryForm({ preselect, formToken, startedAt, turnstileSiteKey,
       {required ? <span className="req" aria-hidden="true"> *</span> : <span className="form-hint"> (optional)</span>}
     </label>
   );
-  const input = (f: Field, type: string, required: boolean, autoComplete?: string) => (
+  const input = (f: Field, type: string, required: boolean, autoComplete?: string, fallback = "") => (
     <div className="form-field">
       {label(f, required)}
       <input
         className="tg-input" id={f} name={f} type={type} required={required} autoComplete={autoComplete}
-        defaultValue={values[f] ?? ""} aria-invalid={errors[f] ? true : undefined} aria-describedby={describedBy(f)} onBlur={onBlur(f)}
+        defaultValue={values[f] ?? fallback} aria-invalid={errors[f] ? true : undefined} aria-describedby={describedBy(f)} onBlur={onBlur(f)}
       />
       {err(f)}
     </div>
@@ -130,7 +130,7 @@ export function EnquiryForm({ preselect, formToken, startedAt, turnstileSiteKey,
           {err("serviceOfInterest")}
         </div>
         {input("projectLocation", "text", false, "address-level2")}
-        <div className="form-field form-field--full">{input("subject", "text", false)}</div>
+        <div className="form-field form-field--full">{input("subject", "text", false, undefined, defaultSubject)}</div>
         <div className="form-field form-field--full">
           {label("message", true)}
           <textarea

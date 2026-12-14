@@ -16,6 +16,7 @@
   /* stylelint-disable-next-line color-no-hex -- proposed token value, contrast 3.3:1 on surface */
   --line-control: #8a8f94; /* PROPOSED: input/control border ≥ 3:1 on surface (WCAG 1.4.11); `line` is 1.3:1 */
   --header-h: 84px;
+  --type-wordmark-m: 22px; /* wordmark on phones (spec 002, research R4) */
   --type-sm: 15px;
   --type-xs: 12px;
   --icon-md: 20px;
@@ -126,7 +127,6 @@ main:focus { outline: none; }
 .site-header .tg-nav { height: var(--header-h); padding-inline: var(--space-4); }
 .primary-nav { display: none; }
 .tg-nav__links { margin: 0; padding: 0; list-style: none; align-items: center; }
-.header-cta { display: none; }
 
 .nav-services { position: relative; display: flex; align-items: center; gap: var(--space-1); }
 
@@ -194,7 +194,6 @@ main:focus { outline: none; }
 
 @media (min-width: 1024px) {
   .primary-nav { display: block; }
-  .header-cta { display: inline-flex; }
   .mobile-nav { display: none; }
   .site-header .tg-nav { padding-inline: var(--space-6); }
 }
@@ -473,3 +472,34 @@ main:focus { outline: none; }
 .article-header .tg-meta { color: var(--ink-soft); }
 .tg-postnav__item small { color: var(--ink-soft); } /* postnav sits on `page` */
 .tg-btn:not(:has(.tg-disc)) { padding-right: var(--space-5); } /* the system pads the right edge for a disc */
+
+/* Header CTA "Get Quote" visible at every width (spec 002 FR-008, research R4). Phones: compact
+   button without the disc and a smaller wordmark so wordmark + CTA + menu fit in 288px at 320px. */
+@media (max-width: 767px) {
+  .site-header .tg-nav { gap: var(--space-3); }
+  .site-header .tg-wordmark { font-size: var(--type-wordmark-m); }
+  .site-header .tg-nav__end { gap: var(--space-3); }
+  .header-cta { height: 44px; padding-inline: var(--space-4); font-size: var(--type-sm); }
+  .header-cta .tg-disc { display: none; }
+}
+
+/* 320px support (001 SC-010, 002 SC-001): grid columns may shrink below their content's min width,
+   cards use smaller padding, and long button labels may wrap instead of forcing overflow. */
+.split, .detail-layout, .form-grid { grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 768px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .detail-layout { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .tg-card { padding: var(--space-5); }
+}
+
+@media (max-width: 479px) {
+  .tg-btn:not(.header-cta) { height: auto; min-height: var(--control-h); padding-block: var(--space-2); white-space: normal; line-height: 1.3; }
+}

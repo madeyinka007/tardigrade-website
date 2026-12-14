@@ -21,7 +21,7 @@ export function MobileNav({ services }: { services: { slug: string; title: strin
           </li>
           <li><NavLink href="/projects">Projects</NavLink></li>
           <li><NavLink href="/blog">Blog</NavLink></li>
-          <li><NavLink href="/contact">Contact Us</NavLink></li>
+          <li><NavLink href="/contact">Contact</NavLink></li>
         </ul>
       </nav>
     </details>
