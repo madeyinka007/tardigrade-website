@@ -138,7 +138,7 @@ run in parallel with them.
 - [X] T040 [P] Update `specs/001-corporate-website/contracts/routes.md`: the service slug list, the redirect, and "Home → Services overview" pointing to `specs/004-home-services-carousel/contracts/services-carousel.md`
 - [ ] T041 Run `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration`, `pnpm content:validate`, confirm `pnpm content:validate --strict` fails only on `pending-signoff`, `pnpm content:sync --fixtures`, rebuild, then `pnpm test:e2e`, `pnpm test:a11y` and `pnpm lhci` (home CLS ≤ 0.1, LCP ≤ 2.5 s, JS ≤ 175 KB); fix failures
   - **Open (2026-12-14)**: all checks pass except Lighthouse `/contact` script budget: 230 KB found vs 210 KB, of which 28 KB is Cloudflare Turnstile's third-party `api.js` (site key set in `.env` and in CI); first-party JS is 201.7 KB (within budget) and this feature only adds three select options to that page. Budget change or Turnstile exclusion needs an owner decision. Full Playwright: first run 11 failures under parallel load (contact/quote submissions, timeouts), all passed on rerun and on a second full run (607 passed).
-- [ ] T042 Commit, push the branch and open a pull request to `main` describing the three stories, the migration, the drafted copy awaiting sign-off and its sources, with band screenshots at 360 and 1280px for the owner's side-by-side confirmation (SC-006)
+- [X] T042 Commit, push the branch and open a pull request to `main` describing the three stories, the migration, the drafted copy awaiting sign-off and its sources, with band screenshots at 360 and 1280px for the owner's side-by-side confirmation (SC-006)
 
 ---
 
