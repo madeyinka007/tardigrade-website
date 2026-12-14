@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -56,6 +56,27 @@ describe("content:validate rules (contracts/content-release.md)", () => {
     expect(run({}).warnings.length).toBeGreaterThan(0);
     expect(run({}, true).messages).toMatch(/required before launch/);
   });
+  describe("hero slide word limits (spec 003, data-model.md hero_slides)", () => {
+    const home = (slide: Record<string, string>) => {
+      const base = { eyebrow: "HVAC", headline: "Comfortable Spaces, Reliable HVAC", copy: "We design, install and maintain HVAC for offices, hotels and industry." };
+      const s = { ...base, ...slide };
+      const one = `  - { eyebrow: "${s.eyebrow}", headline: "${s.headline}", copy: "${s.copy}", primaryCta: { label: Go, href: /services } }`;
+      const real = readFileSync("content/home.yaml", "utf8");
+      return real.replace(/heroSlides:[\s\S]*?\nintroHeading/, `heroSlides:\n${one}\n${one}\n${one}\nintroHeading`);
+    };
+    it.each([
+      [{ headline: "One two three four five six seven" }, /headline must be at most 6 words/],
+      [{ eyebrow: "One two three four" }, /eyebrow must be at most 3 words/],
+      [{ copy: "w ".repeat(16).trim() + "." }, /copy must be at most 15 words/],
+      [{ copy: "First sentence here. Second sentence here." }, /copy must be a single sentence/],
+    ])("rejects %o", (slide, msg) => {
+      expect(run({ "home.yaml": home(slide) }).messages).toMatch(msg);
+    });
+    it("accepts slides without secondaryCta", () => {
+      expect(run({ "home.yaml": home({}) }).messages).toBe("");
+    });
+  });
+
   it("splits project bodies into sections", () => {
     expect(splitProjectSections("# Overview\nA\n# Scope\nB\n# Execution\nC")).toEqual({ overview: "A", scope: "B", execution: "C", rest: "" });
   });

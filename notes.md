@@ -137,16 +137,19 @@ Create a visually engaging, full-width hero section featuring a three-slide imag
 
 The messaging should focus on real business needs rather than overly technical descriptions. Visitors should quickly understand how Tardigrade's services help businesses create comfortable environments, maintain reliable electrical infrastructure, and manage their engineering requirements.
 
+Updated 2026-12-14 (spec 003): captions shortened (label ≤ 3 words, headline ≤ 6 words, supporting
+line ≤ 15 words) and one call to action per slide; wording approved by the owner, company sign-off
+before launch. Enquiries are reached through the header "Get Quote" button.
+
 **SLIDE 01 – HVAC & COMFORT**
 
-**Headline:** Creating Comfortable Spaces for Better Work and Living.
+**Label:** HVAC
 
-**Supporting Copy:**
-A comfortable environment makes a difference. We design, install, and maintain HVAC systems that keep commercial spaces, hotels, and industrial facilities comfortable and properly ventilated.
+**Headline:** Comfortable Spaces, Reliable HVAC
 
-**Primary CTA:** Explore HVAC Solutions
+**Supporting Copy:** We design, install and maintain HVAC for offices, hotels and industry.
 
-**Secondary CTA:** Discuss Your Project
+**CTA:** Explore HVAC Solutions
 
 **Image Direction:** A striking photograph of a modern commercial HVAC installation, large air conditioning systems, or engineers working on central cooling equipment.
 
@@ -154,14 +157,13 @@ A comfortable environment makes a difference. We design, install, and maintain H
 
 **SLIDE 02 – ELECTRICAL & POWER SYSTEMS**
 
-**Headline:** Reliable Electrical Systems. Confidence in Every Operation.
+**Label:** Electrical
 
-**Supporting Copy:**
-Behind every efficient facility is a dependable electrical system. From electrical installations and power distribution to generator, UPS, and solar inverter systems, we deliver solutions that support your day-to-day operations.
+**Headline:** Power Systems You Can Rely On
 
-**Primary CTA:** Explore Electrical Solutions
+**Supporting Copy:** Electrical installations, power distribution, generators, UPS and solar inverters.
 
-**Secondary CTA:** Talk to Our Team
+**CTA:** Explore Electrical Solutions
 
 **Image Direction:** Professional photography of industrial electrical panels, power distribution infrastructure, electrical engineers at work, or solar inverter installations.
 
@@ -169,14 +171,13 @@ Behind every efficient facility is a dependable electrical system. From electric
 
 **SLIDE 03 – COMPLETE ENGINEERING SOLUTIONS**
 
-**Headline:** From Installation to Maintenance, We've Got Your Engineering Needs Covered.
+**Label:** Engineering
 
-**Supporting Copy:**
-Every project needs the right expertise and attention to detail. Our experienced technical team provides engineering consultation, mechanical installations, repairs, and maintenance to keep your facilities operating efficiently.
+**Headline:** Engineering Support, End to End
 
-**Primary CTA:** Discover Our Services
+**Supporting Copy:** Consultation, installation, repairs and maintenance from one experienced team.
 
-**Secondary CTA:** Start a Conversation
+**CTA:** Discover Our Services
 
 **Image Direction:** A professional photograph of engineers and technicians working together on an actual commercial or industrial engineering project.
 
@@ -187,7 +188,7 @@ Every project needs the right expertise and attention to detail. Our experienced
 - Display three slides with a smooth, professional transition.
 - Use full-width, high-quality engineering photography as the visual foundation.
 - Position headlines and supporting copy prominently for immediate readability.
-- Include clear primary and secondary CTA buttons on every slide.
+- Include one clear CTA button on every slide (updated 2026-12-14, spec 003).
 - Provide visible slide indicators and previous/next navigation controls.
 - Support swipe navigation on mobile devices.
 - Use subtle transitions without distracting from the messaging.

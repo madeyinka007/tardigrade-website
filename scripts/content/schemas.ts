@@ -8,6 +8,10 @@ const status = z.enum(["draft", "published"]).default("draft");
 const seo = { seoTitle: text.max(60).optional(), seoDescription: text.max(160).optional() };
 const titled = z.object({ title: text, description: text }).strict();
 const cta = z.object({ label: text, href: z.string().startsWith("/") }).strict();
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+/** Text with a maximum word count (spec 003, data-model.md hero_slides). */
+const maxWords = (field: string, n: number) => text.refine((s) => words(s) <= n, { message: `${field} must be at most ${n} words` });
+
 
 export const SERVICE_SLUGS = ["hvac-solutions", "mechanical-engineering", "electrical-engineering", "solar-energy-systems"] as const;
 
@@ -39,7 +43,14 @@ export const homeSchema = z
     heroSlides: z
       .array(
         z
-          .object({ eyebrow: text.optional(), headline: text, copy: text, mediaKey: text.optional(), primaryCta: cta, secondaryCta: cta })
+          .object({
+            eyebrow: maxWords("eyebrow", 3),
+            headline: maxWords("headline", 6),
+            copy: maxWords("copy", 15).refine((s) => !/[.!?]\s+\S/.test(s.trim()), { message: "copy must be a single sentence" }),
+            mediaKey: text.optional(),
+            primaryCta: cta,
+            secondaryCta: cta.optional(), // not used by the slider (spec 003 FR-005)
+          })
           .strict(),
       )
       .length(3),

@@ -1,21 +1,20 @@
-# Source: notes.md section 4, Page 01 (Home). Slide photographs to be added from the company
+# Source: notes.md section 4, Page 01 (Home); hero slides per spec 003. Slide photographs to be added from the company
 # profile (content:validate --strict requires them before launch).
 heroSlides:
-  - eyebrow: HVAC and comfort
-    headline: Creating Comfortable Spaces for Better Work and Living.
-    copy: A comfortable environment makes a difference. We design, install, and maintain HVAC systems that keep commercial spaces, hotels, and industrial facilities comfortable and properly ventilated.
+  # Spec 003: label ≤ 3 words, headline ≤ 6, supporting line ≤ 15 (one sentence); one button per slide.
+  # Wording approved by the owner 2026-12-14; company sign-off before launch.
+  - eyebrow: HVAC
+    headline: Comfortable Spaces, Reliable HVAC
+    copy: We design, install and maintain HVAC for offices, hotels and industry.
     primaryCta: { label: Explore HVAC Solutions, href: /services/hvac-solutions }
-    secondaryCta: { label: Discuss Your Project, href: /contact?service=hvac-solutions }
-  - eyebrow: Electrical and power systems
-    headline: Reliable Electrical Systems. Confidence in Every Operation.
-    copy: Behind every efficient facility is a dependable electrical system. From electrical installations and power distribution to generator, UPS, and solar inverter systems, we deliver solutions that support your day-to-day operations.
+  - eyebrow: Electrical
+    headline: Power Systems You Can Rely On
+    copy: Electrical installations, power distribution, generators, UPS and solar inverters.
     primaryCta: { label: Explore Electrical Solutions, href: /services/electrical-engineering }
-    secondaryCta: { label: Talk to Our Team, href: /contact?service=electrical-engineering }
-  - eyebrow: Complete engineering solutions
-    headline: From Installation to Maintenance, We've Got Your Engineering Needs Covered.
-    copy: Every project needs the right expertise and attention to detail. Our experienced technical team provides engineering consultation, mechanical installations, repairs, and maintenance to keep your facilities operating efficiently.
+  - eyebrow: Engineering
+    headline: Engineering Support, End to End
+    copy: Consultation, installation, repairs and maintenance from one experienced team.
     primaryCta: { label: Discover Our Services, href: /services }
-    secondaryCta: { label: Start a Conversation, href: /contact }
 introHeading: Engineering Expertise. Reliable Execution.
 introBody: |
   Established in 2015, Tardigrade Integrated Technology Limited is an engineering solutions and technical contracting company specialising in HVAC, mechanical, electrical, and solar energy systems. We provide comprehensive engineering services to commercial, industrial, and institutional clients, covering consultation, design, installation, maintenance, and technical support.

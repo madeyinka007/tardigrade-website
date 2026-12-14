@@ -20,3 +20,5 @@ should move into the design system (constitution II). Version reviewed: `1797057
 | P12 | Meta text and PostNav labels on `page` use `ink-soft` | `ink-muted` is 4.1:1 on `page` | `.article-header .tg-meta`, `.tg-postnav__item small` |
 | P13 | NavBar: allow up to six links when one is "Contact" | Spec 002: owner requires Home, About Us, Services, Projects, Blog, Contact plus a "Get Quote" CTA; fits at 1024px | `src/components/layout/Header.tsx` |
 | P14 | `--type-wordmark-m` (22px) for the wordmark on phones | Wordmark + "Get Quote" + menu button must fit in 288px at 320px | ds-extensions.css (< 768px) |
+| P15 | `--type-hero` (48px) and `--type-hero-xs` (26px) for the HeroSlider headline; 40/32px between | Spec 003: the 96px `display-xl` headline was too large for six-word headlines | ds-extensions.css |
+| P16 | HeroSlider: bar dots with a progress fill, a `01 / 03` counter in the notch, and autoplay owned by one timer so progress, hover-pause and the pause button stay in sync | Spec 003 FR-007; the bundled autoplay restarts silently on mouseleave | `HeroSliderEnhancer.tsx`, ds-extensions.css |
