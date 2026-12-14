@@ -2,11 +2,16 @@
 // messages: contracts/enquiry-submission.md "Error messages (exact copy)".
 import { z } from "zod";
 
+// Spec 004: the seven services in the owner's order, then General and Other
+// (data-model.md enquiries.service_of_interest; labels = services.title).
 export const SERVICE_OPTIONS = [
-  { value: "hvac-solutions", label: "HVAC Solutions" },
-  { value: "mechanical-engineering", label: "Mechanical Engineering" },
   { value: "electrical-engineering", label: "Electrical Engineering" },
-  { value: "solar-energy-systems", label: "Solar Energy Systems" },
+  { value: "mechanical-engineering", label: "Mechanical Engineering" },
+  { value: "hvac-solutions", label: "HVAC" },
+  { value: "cctv-and-surveillance", label: "CCTV & Surveillance" },
+  { value: "smart-home-automations", label: "Smart Home Automations" },
+  { value: "renewable-energy", label: "Renewable Energy" },
+  { value: "maintenance-and-consultations", label: "Maintenance & Consultations" },
   { value: "general", label: "General Engineering Enquiry" },
   { value: "other", label: "Other" },
 ] as const;

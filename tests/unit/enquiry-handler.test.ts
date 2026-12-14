@@ -46,10 +46,10 @@ describe("handleEnquiry (contracts/enquiry-submission.md)", () => {
     expect(d.inserted[0]).toMatchObject({ spamCheck: "passed", formToken: TOKEN, submittedAt: NOW });
     expect(d.marks).toEqual([["id-1", true]]);
     const mail = d.mails[0] as { subject: string; text: string; replyTo: string };
-    expect(mail.subject).toBe("New enquiry: HVAC Solutions – Ada Obi");
+    expect(mail.subject).toBe("New enquiry: HVAC – Ada Obi");
     expect(mail.replyTo).toBe("ada@company.com");
     // body contains every submitted value and the enquiry id
-    for (const v of ["Ada Obi", "ada@company.com", "+234 802 268 8892", "HVAC Solutions", "We need a chiller assessed.", "Enquiry id: id-1", "Company / Organisation: —"]) expect(mail.text).toContain(v);
+    for (const v of ["Ada Obi", "ada@company.com", "+234 802 268 8892", "HVAC", "We need a chiller assessed.", "Enquiry id: id-1", "Company / Organisation: —"]) expect(mail.text).toContain(v);
   });
 
   it("returns field errors and values without storing", async () => {

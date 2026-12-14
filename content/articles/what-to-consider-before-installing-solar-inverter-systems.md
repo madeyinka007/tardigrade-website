@@ -3,7 +3,7 @@
 title: What Businesses Should Consider Before Installing Solar Inverter Systems
 category: solar-and-energy-solutions
 excerpt: Before installing a solar inverter system, a business should understand its loads, how the inverter will connect to existing supplies, and how the installation will be maintained.
-relatedService: solar-energy-systems
+relatedService: renewable-energy
 status: draft
 ---
 A solar inverter system has to work alongside a facility's existing electrical installation. Careful planning at the start avoids problems later.
@@ -20,4 +20,4 @@ The inverter must connect safely to the existing distribution, including any gen
 
 Like any electrical equipment, inverters and their connections need periodic inspection. Agree who will carry this out and how faults will be reported.
 
-Our [solar energy systems](/services/solar-energy-systems) service covers inverter installation, associated electrical integration and power distribution and connection works.
+Our [renewable energy](/services/renewable-energy) service covers inverter installation, associated electrical integration and power distribution and connection works.

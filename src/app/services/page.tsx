@@ -31,7 +31,7 @@ export default async function ServicesPage() {
           id="intro-title"
           lead={
             <>
-              <p>Tardigrade Integrated Technology delivers integrated engineering solutions across HVAC, mechanical, electrical, and solar energy systems.</p>
+              <p>Tardigrade Integrated Technology delivers integrated engineering solutions across electrical, mechanical and HVAC systems, CCTV and surveillance, smart home automation, renewable energy, and maintenance and consultation.</p>
               <p>From system design and installation to maintenance and technical support, we provide practical solutions that meet the operational requirements of commercial buildings and industrial facilities.</p>
             </>
           }

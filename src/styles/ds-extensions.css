@@ -22,12 +22,29 @@
   --type-sm: 15px;
   --type-xs: 12px;
   --icon-md: 20px;
+  --icon-lg: 26px; /* service card icon = design-system .tg-shot__icon img size (spec 004) */
   --measure: 68ch;
   --i-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M9 5v14M15 5v14'/%3E%3C/svg%3E");
   --i-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+
+  /* Service icons (spec 004 research.md R3, proposal P18): 24px grid, 1.75 stroke, round caps. */
+  --i-svc-electrical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7l1-8z'/%3E%3C/svg%3E");
+  --i-svc-mechanical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.5'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
+  --i-svc-hvac: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 3 3-3M9 20.5l3-3 3 3'/%3E%3C/svg%3E");
+  --i-svc-cctv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8.5 15 4.5l2 6-12.5 4z'/%3E%3Cpath d='M17 9l4-1v5l-4-1M7 13.5l1 3.5H3M3 14v6'/%3E%3C/svg%3E");
+  --i-svc-smart-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M8.5 14a5 5 0 0 1 7 0M10.5 16.5a2 2 0 0 1 3 0'/%3E%3C/svg%3E");
+  --i-svc-renewable: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  --i-svc-maintenance: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 3.5a5 5 0 0 0-4.3 7.2L3.5 17.4a2.1 2.1 0 0 0 3 3l6.7-6.7a5 5 0 0 0 7.2-4.3l-3.1 3.1-3-1-1-3z'/%3E%3C/svg%3E");
 }
 
 .tg-i--pause { --i: var(--i-pause); }
+.tg-i--svc-electrical { --i: var(--i-svc-electrical); }
+.tg-i--svc-mechanical { --i: var(--i-svc-mechanical); }
+.tg-i--svc-hvac { --i: var(--i-svc-hvac); }
+.tg-i--svc-cctv { --i: var(--i-svc-cctv); }
+.tg-i--svc-smart-home { --i: var(--i-svc-smart-home); }
+.tg-i--svc-renewable { --i: var(--i-svc-renewable); }
+.tg-i--svc-maintenance { --i: var(--i-svc-maintenance); }
 .tg-i--close { --i: var(--i-close); }
 
 /* ---------- Base ---------- */
@@ -560,4 +577,78 @@ main:focus { outline: none; }
 @media (max-width: 479px) {
   .slider-controls { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
   .slider-controls .tg-disc { width: var(--disc-sm); height: var(--disc-sm); font-size: var(--type-xs); }
+}
+
+/* ---------- Home services band (spec 004, contracts/services-carousel.md) ----------
+ * Design-system tg-band + tg-carousel + tg-shot. The viewport is a native scroll-snap row
+ * (research.md R2, proposal P17): swipe, focus-into-view and the no-JS fallback come for free;
+ * ServicesCarouselEnhancer shows the buttons and scrolls by one card. */
+.services-band { position: relative; isolation: isolate; overflow: hidden; padding: var(--space-7) var(--space-4); }
+.services-band .tg-head { margin-bottom: var(--space-7); }
+.services-band .tg-carousel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+
+.services-band .tg-carousel__viewport { grid-column: 1 / -1; grid-row: 1; overflow: auto hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: var(--space-2); margin: calc(var(--space-2) * -1); scroll-padding-inline: var(--space-2); }
+.services-band .tg-carousel__viewport::-webkit-scrollbar { display: none; }
+.services-band .tg-carousel__track { --per: 1.15; transition: none; }
+.services-band .carousel-btn { width: var(--disc-lg); height: var(--disc-lg); grid-row: 2; }
+.services-band .carousel-btn[hidden] { display: none; }
+.services-band .carousel-btn--prev { justify-self: end; }
+.services-band .carousel-btn--next { justify-self: start; }
+
+@media (min-width: 768px) {
+  .services-band { padding: var(--space-8) var(--space-6); }
+  .services-band .tg-carousel { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .services-band .tg-carousel__viewport { grid-column: 2; }
+  .services-band .carousel-btn { grid-row: 1; }
+  .services-band .carousel-btn--prev { grid-column: 1; }
+  .services-band .carousel-btn--next { grid-column: 3; }
+  .services-band .tg-carousel__track { --per: 2; }
+}
+
+@media (min-width: 1024px) {
+  .services-band { padding: var(--space-8) var(--space-7); }
+  .services-band .tg-carousel__track { --per: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-band .tg-carousel__viewport { scroll-behavior: auto; }
+}
+
+/* Services band look (spec 004 US2, research.md R4–R5). Decorative drawing: a mask in the
+ * night-line colour, so it stays on-token and is invisible to assistive technology. */
+.services-band::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--night-line);
+  mask: url("/media/decor/services-band.svg") center bottom / min(1200px, 140%) auto no-repeat; }
+
+.services-band .tg-shot { --notch-outer: var(--night);
+
+ scroll-snap-align: start; display: flex; flex-direction: column;
+  padding-bottom: calc(var(--disc-md) + var(--space-5)); }
+.services-band .tg-shot .tg-media { flex: none; }
+.services-band .tg-shot__icon { color: var(--ink); transition: background .2s ease, color .2s ease; }
+.services-band .tg-shot__icon .tg-i { font-size: var(--icon-lg); }
+
+.services-band .tg-shot__title { min-height: calc(2lh + var(--space-3)); padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3); border-bottom: 1px solid var(--line); display: flex; align-items: flex-end; }
+.services-band .tg-shot__text { max-width: none; min-height: 2lh; }
+.services-band .tg-shot > .tg-notch .tg-disc { transition: background .2s ease, color .2s ease; }
+
+/* Hover and keyboard focus share the design system's is-active look (FR-008). */
+.services-band .tg-shot:is(:hover, :focus-within) .tg-shot__icon,
+.services-band .tg-shot:is(:hover, :focus-within) > .tg-notch .tg-disc { background: var(--brand); color: var(--on-brand); }
+.services-band .tg-shot:has(.card-link:focus-visible) { outline: 2px solid var(--on-night); outline-offset: 3px; }
+
+.services-band .carousel-btn:focus-visible,
+.services-band .tg-btn:focus-visible { outline-color: var(--on-night); }
+
+@media (prefers-reduced-motion: reduce) {
+  .services-band .tg-shot__icon,
+  .services-band .tg-shot > .tg-notch .tg-disc { transition: none; }
+}
+
+/* Every service name fits one line from 1280px (measured, spec 004), so reserve one line there. */
+@media (min-width: 1280px) {
+  .services-band .tg-shot__title { min-height: calc(1lh + var(--space-3)); }
 }

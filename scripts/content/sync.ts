@@ -61,7 +61,7 @@ export async function syncBundle(db: Db, b: ContentBundle, media: PreparedMedia[
       const v = {
         slug: s.slug, categoryId: sCat(s.category), title: s.title, shortDescription: s.shortDescription, fullDescription: s.body,
         featuredMediaId: mediaId(s.featuredMedia), capabilityGroups: s.capabilityGroups, processSteps: s.processSteps ?? null,
-        faqs: s.faqs ?? null, sortOrder: s.order, seoTitle: s.seoTitle ?? null, seoDescription: s.seoDescription ?? null, status: s.status, updatedAt: now,
+        faqs: s.faqs ?? null, sortOrder: s.order, cardSummary: s.cardSummary, icon: s.icon, seoTitle: s.seoTitle ?? null, seoDescription: s.seoDescription ?? null, status: s.status, updatedAt: now,
       };
       await tx.insert(t.services).values(v).onConflictDoUpdate({ target: t.services.slug, set: v });
     }

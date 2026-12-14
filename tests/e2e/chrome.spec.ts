@@ -22,7 +22,12 @@ test.describe("global chrome (FR-002, FR-004, FR-005, FR-038)", () => {
       await expect(currents, path).toHaveCount(1);
       await expect(currents).toHaveText(current);
     }
-    expect(await page.locator("#services-menu a").allTextContents()).toEqual(["HVAC Solutions", "Mechanical Engineering", "Electrical Engineering", "Solar Energy Systems", "All Services"]);
+    const SEVEN = ["Electrical Engineering", "Mechanical Engineering", "HVAC", "CCTV & Surveillance", "Smart Home Automations", "Renewable Energy", "Maintenance & Consultations"]; // spec 004 owner's order
+    expect(await page.locator("#services-menu a").allTextContents()).toEqual([...SEVEN, "All Services"]);
+    const mobileServices = (await page.locator("[data-mobile-nav] .mobile-nav__panel > ul > li > ul a").allTextContents()).map((t) => t.trim());
+    expect(mobileServices).toEqual(SEVEN);
+    const footerServices = (await page.locator('footer nav[aria-labelledby="footer-services"] a').allTextContents()).map((t) => t.trim());
+    expect(footerServices).toEqual(SEVEN);
     const mobile = (await page.locator("[data-mobile-nav] .mobile-nav__panel > ul > li > a").allTextContents()).map((t) => t.trim());
     expect(mobile).toEqual(["Home", "About Us", "Services", "Projects", "Blog", "Contact"]);
     const quick = (await page.locator('footer nav[aria-labelledby="footer-quick"] a').allTextContents()).map((t) => t.trim());
@@ -67,7 +72,7 @@ test.describe("global chrome (FR-002, FR-004, FR-005, FR-038)", () => {
     await btn.focus();
     await page.keyboard.press("Enter");
     await expect(btn).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#services-menu").getByRole("link", { name: "HVAC Solutions" })).toBeVisible();
+    await expect(page.locator("#services-menu").getByRole("link", { name: "HVAC", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(btn).toHaveAttribute("aria-expanded", "false");
     await expect(btn).toBeFocused();

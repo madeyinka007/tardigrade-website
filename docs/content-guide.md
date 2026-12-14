@@ -20,12 +20,21 @@ Rules: constitution Principle I (verified content only) and contracts/content-re
 |---|---|
 | `content/company.yaml` | Name, description, address, phones, email, technical contact, vision, mission, values, HSE commitments. Phones and email appear everywhere from here only. |
 | `content/home.yaml` | Hero slides (exactly 3), introduction, five strengths, quality section, final CTA |
-| `content/services/<slug>.md` | One file per service (exactly four). Front-matter: capabilities, FAQs, SEO. Body: full description. |
+| `content/services/<slug>.md` | One file per service (exactly seven, spec 004). Front-matter: `order`, `icon`, `cardSummary` (home card: ≤ 12 words and ≤ 48 characters, one sentence), capabilities, FAQs, SEO, optional `copyStatus`. Body: full description. |
+| `content/service-categories.yaml` | Project filter categories, one per service. |
 | `content/projects/<slug>.md` | One file per project. Body sections `# Overview`, `# Scope`, `# Execution` (each optional). |
 | `content/articles/<slug>.md` | Blog articles. |
 | `content/pages/privacy-policy.md` | Privacy Policy. |
 | `content/clients.yaml` | Client names and logos with approval flags. |
 | `content/media.yaml` + `content/media/` | Photographs (Git LFS) with alt text and source. |
+
+## Wording awaiting sign-off
+
+Set `copyStatus: pending-signoff` in a service file whose wording the company has not yet confirmed.
+`pnpm content:validate` then warns, and `pnpm content:validate --strict` (used for releases once the
+site is launched) fails, so drafted wording cannot reach the launched site unconfirmed. Remove the
+line when the company confirms the wording in writing, and tick the item in
+`docs/content-review-checklist.md`.
 
 ## Adding a project
 

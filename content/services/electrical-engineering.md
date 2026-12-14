@@ -2,8 +2,11 @@
 # Source: notes.md Page 01 Section 3 and Page 03 Section 2.
 title: Electrical Engineering
 category: electrical
-order: 3
+order: 1
 status: published
+icon: electrical
+copyStatus: pending-signoff
+cardSummary: Power, lighting, generators and UPS systems.
 shortDescription: Electrical design, installations, power distribution, lighting, electrical infrastructure, security systems, and industrial electrical solutions.
 seoTitle: Industrial and Commercial Electrical Contractors
 seoDescription: HV/LV panels, wiring, transformers, generators, UPS, lightning protection, cabling, PA and CCTV for commercial and industrial sites in Nigeria.

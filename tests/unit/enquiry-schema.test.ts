@@ -26,12 +26,20 @@ describe("enquiry schema (contracts/enquiry-submission.md)", () => {
     ["phone", "abc123", MESSAGES.phone],
     ["phone", "123", MESSAGES.phone],
     ["serviceOfInterest", "plumbing", MESSAGES.serviceOfInterest],
+    ["serviceOfInterest", "solar-energy-systems", MESSAGES.serviceOfInterest], // renamed in spec 004
     ["message", "short", MESSAGES.message],
     ["subject", "x".repeat(151), MESSAGES.subject],
   ])("rejects invalid %s", (field, value, message) => {
     const r = validate({ ...valid, [field]: value });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[field as keyof typeof r.errors]).toBe(message);
+  });
+
+  it.each([
+    "electrical-engineering", "mechanical-engineering", "hvac-solutions", "cctv-and-surveillance",
+    "smart-home-automations", "renewable-energy", "maintenance-and-consultations", "general", "other",
+  ])("accepts service of interest %s (spec 004 data-model.md enquiries.service_of_interest)", (v) => {
+    expect(validate({ ...valid, serviceOfInterest: v }).ok).toBe(true);
   });
 
   it("reads consent from a checkbox and ignores unknown fields", () => {

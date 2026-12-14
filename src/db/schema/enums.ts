@@ -4,11 +4,16 @@ import { pgEnum } from "drizzle-orm/pg-core";
 export const publicationStatus = pgEnum("publication_status", ["draft", "published"]);
 // data-model.md enquiries.status / enquiries.service_of_interest / enquiries.spam_check
 export const enquiryStatus = pgEnum("enquiry_status", ["new", "in_progress", "closed"]);
+// Order matches the Postgres enum (drizzle/0002_seven_services.sql); display order is in
+// src/lib/enquiry/schema.ts SERVICE_OPTIONS.
 export const SERVICE_OF_INTEREST = [
   "hvac-solutions",
   "mechanical-engineering",
   "electrical-engineering",
-  "solar-energy-systems",
+  "renewable-energy",
+  "cctv-and-surveillance",
+  "smart-home-automations",
+  "maintenance-and-consultations",
   "general",
   "other",
 ] as const;
