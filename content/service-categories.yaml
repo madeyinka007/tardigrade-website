@@ -1,4 +1,7 @@
-- { title: HVAC, slug: hvac }
-- { title: Mechanical, slug: mechanical }
 - { title: Electrical, slug: electrical }
-- { title: Solar, slug: solar }
+- { title: Mechanical, slug: mechanical }
+- { title: HVAC, slug: hvac }
+- { title: CCTV & Surveillance, slug: cctv }
+- { title: Smart Home, slug: smart-home }
+- { title: Renewable Energy, slug: renewable }
+- { title: Maintenance, slug: maintenance }

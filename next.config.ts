@@ -44,6 +44,9 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/blog/page/1", destination: "/blog", permanent: true },
+      // Spec 004: Solar Energy Systems became Renewable Energy (contracts/service-catalogue.md "Routes").
+      { source: "/services/solar-energy-systems", destination: "/services/renewable-energy", permanent: true },
+      { source: "/projects/category/solar", destination: "/projects/category/renewable", permanent: true },
       { source: "/blog/category/:category/page/1", destination: "/blog/category/:category", permanent: true },
       ...(await categoryRedirects()),
     ];

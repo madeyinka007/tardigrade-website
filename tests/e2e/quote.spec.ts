@@ -66,4 +66,20 @@ test.describe('"Get Quote" header CTA (spec 002 US2)', () => {
     expect(rows).toEqual([{ subject: "Quote request" }]);
     if (mailpitEnabled()) expect((await mailFor(email))?.Text).toContain("Subject: Quote request");
   });
+
+  test("a quote from the CCTV page pre-selects and stores that service (spec 004)", async ({ page }) => {
+    const email = `quote-cctv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`;
+    await page.goto("/contact?intent=quote&service=cctv-and-surveillance");
+    await expect(page.getByLabel("Service of Interest")).toHaveValue("cctv-and-surveillance");
+    await page.getByLabel("Full Name").fill("Ada Obi");
+    await page.getByLabel("Email Address").fill(email);
+    await page.getByLabel("Phone Number").fill("+234 802 000 0000");
+    await page.getByLabel("Project Description / Message").fill("Please quote for CCTV at our warehouse.");
+    await page.getByLabel(/I agree to the Privacy Policy/).check();
+    await page.waitForTimeout(3100);
+    await page.getByRole("button", { name: "Send Enquiry" }).click();
+    await expect(page).toHaveURL(/\/contact\/thank-you$/);
+    const rows = await sql<{ service_of_interest: string }>("SELECT service_of_interest FROM enquiries WHERE email = $1", [email]);
+    expect(rows).toEqual([{ service_of_interest: "cctv-and-surveillance" }]);
+  });
 });

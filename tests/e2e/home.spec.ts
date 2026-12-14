@@ -196,3 +196,190 @@ test.describe("hero slider consistency and motion (spec 003 US2)", () => {
     await ctx.close();
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Spec 004: home services carousel (contracts/services-carousel.md)
+const SERVICES = [
+  ["Electrical Engineering", "/services/electrical-engineering"],
+  ["Mechanical Engineering", "/services/mechanical-engineering"],
+  ["HVAC", "/services/hvac-solutions"],
+  ["CCTV & Surveillance", "/services/cctv-and-surveillance"],
+  ["Smart Home Automations", "/services/smart-home-automations"],
+  ["Renewable Energy", "/services/renewable-energy"],
+  ["Maintenance & Consultations", "/services/maintenance-and-consultations"],
+] as const;
+const band = (page: Page) => page.locator("section.services-band");
+const cardLinks = (page: Page) => band(page).locator(".tg-shot a.card-link");
+
+/** Number of cards whose box lies fully inside the carousel viewport. */
+async function fullyVisibleCards(page: Page) {
+  return band(page).locator(".tg-carousel__viewport").evaluate((vp) => {
+    const r = vp.getBoundingClientRect();
+    return [...vp.querySelectorAll(".tg-shot")].filter((c) => {
+      const b = c.getBoundingClientRect();
+      return b.left >= r.left - 1 && b.right <= r.right + 1;
+    }).length;
+  });
+}
+async function partlyVisibleCards(page: Page) {
+  return band(page).locator(".tg-carousel__viewport").evaluate((vp) => {
+    const r = vp.getBoundingClientRect();
+    return [...vp.querySelectorAll(".tg-shot")].filter((c) => {
+      const b = c.getBoundingClientRect();
+      return b.right > r.left + 1 && b.left < r.right - 1;
+    }).length;
+  });
+}
+
+test.describe("home services carousel (spec 004 US1)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("label, heading, seven linked cards in the owner's order and View All Services", async ({ page }) => {
+    await page.goto("/");
+    const section = band(page);
+    await expect(section).toHaveAttribute("aria-labelledby", "services-title");
+    await expect(section.locator("#services-title")).toHaveText("Comprehensive Engineering Solutions");
+    await expect(section.locator(".tg-pretitle")).toHaveText(/Our Services/i);
+    expect((await cardLinks(page).allTextContents()).map((t) => t.trim())).toEqual(SERVICES.map(([n]) => n));
+    for (const [i, [, href]] of SERVICES.entries()) await expect(cardLinks(page).nth(i)).toHaveAttribute("href", href);
+    await expect(section.getByRole("link", { name: "View All Services" })).toHaveAttribute("href", "/services");
+  });
+
+  test("desktop: three cards, Next steps to the end, buttons disable at the ends", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const prev = band(page).getByRole("button", { name: "Previous services" });
+    const next = band(page).getByRole("button", { name: "Next services" });
+    await band(page).scrollIntoViewIfNeeded();
+    await expect(next).toBeVisible();
+    await expect(prev).toBeDisabled();
+    expect(await fullyVisibleCards(page)).toBe(3);
+    for (let i = 0; i < 4; i++) {
+      await expect(next).toBeEnabled();
+      await next.click();
+      await page.waitForTimeout(450);
+    }
+    await expect(next).toBeDisabled();
+    await expect(prev).toBeEnabled();
+    expect(await fullyVisibleCards(page)).toBe(3);
+    await expect(cardLinks(page).nth(6)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("tablet shows two cards", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/");
+    await band(page).scrollIntoViewIfNeeded();
+    expect(await fullyVisibleCards(page)).toBe(2);
+  });
+
+  test("phone shows one card and the edge of the next; no page overflow at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    await band(page).scrollIntoViewIfNeeded();
+    expect(await fullyVisibleCards(page)).toBe(1);
+    expect(await partlyVisibleCards(page)).toBe(2);
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
+  test("Tab onto an off-screen card scrolls it into view", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await cardLinks(page).nth(3).focus();
+    await page.keyboard.press("Tab");
+    await expect(cardLinks(page).nth(4)).toBeFocused();
+    await expect(cardLinks(page).nth(4)).toBeInViewport({ ratio: 1 });
+  });
+});
+
+test("services carousel without JavaScript: buttons hidden, row scrolls, all links present (spec 004)", async ({ page }, info) => {
+  test.skip(info.project.name !== "no-js");
+  await page.goto("/");
+  await expect(band(page).getByRole("button", { name: "Next services" })).toBeHidden();
+  await expect(cardLinks(page)).toHaveCount(7);
+  const vp = band(page).locator(".tg-carousel__viewport");
+  const overflowX = await vp.evaluate((el) => getComputedStyle(el).overflowX);
+  expect(["auto", "scroll"]).toContain(overflowX);
+  await cardLinks(page).nth(6).scrollIntoViewIfNeeded();
+  await expect(cardLinks(page).nth(6)).toBeVisible();
+});
+
+test.describe("home services band look (spec 004 US2)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+  const tokenColour = (page: Page, token: string) =>
+    page.evaluate((t) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${t})`;
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    }, token);
+  const iconBg = (page: Page, i: number) =>
+    band(page).locator(".tg-shot").nth(i).locator(".tg-shot__icon").evaluate((e) => getComputedStyle(e).backgroundColor);
+  const arrowBg = (page: Page, i: number) =>
+    band(page).locator(".tg-shot").nth(i).locator(":scope > .tg-notch .tg-disc").evaluate((e) => getComputedStyle(e).backgroundColor);
+
+  test("dark band; every card has icon in the photo notch, divider and arrow in the card notch", async ({ page }) => {
+    await page.goto("/");
+    const night = await tokenColour(page, "--night");
+    expect(await band(page).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(night);
+    const cards = band(page).locator(".tg-shot");
+    await expect(cards).toHaveCount(7);
+    for (let i = 0; i < 7; i++) {
+      const card = cards.nth(i);
+      await expect(card.locator(".tg-media .tg-notch .tg-shot__icon .tg-i")).toHaveCount(1);
+      await expect(card.locator(":scope > .tg-notch .tg-disc")).toHaveCount(1);
+      expect(await card.locator(".tg-shot__title").evaluate((e) => parseFloat(getComputedStyle(e).borderBottomWidth))).toBeGreaterThanOrEqual(1);
+      expect((await card.locator(".tg-shot__text").textContent())?.trim().length).toBeGreaterThan(0);
+      // icon is drawn (mask image set), not an empty box
+      expect(await card.locator(".tg-shot__icon .tg-i").evaluate((e) => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage)).toContain("url(");
+    }
+  });
+
+  test("hover and keyboard focus give the same brand state, on that card only", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const brand = await tokenColour(page, "--brand");
+    await band(page).locator(".tg-shot").nth(0).hover();
+    await page.waitForTimeout(300);
+    expect(await iconBg(page, 0)).toBe(brand);
+    expect(await arrowBg(page, 0)).toBe(brand);
+    expect(await iconBg(page, 1)).not.toBe(brand);
+    await page.mouse.move(0, 0);
+    await cardLinks(page).nth(1).focus();
+    await page.waitForTimeout(300);
+    expect(await iconBg(page, 1)).toBe(brand);
+    expect(await arrowBg(page, 1)).toBe(brand);
+    expect(await iconBg(page, 0)).not.toBe(brand);
+  });
+
+  for (const w of [360, 768, 1280, 1920]) {
+    test(`all cards equal height and summaries at most two lines at ${w}px`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto("/");
+      const m = await band(page).evaluate((b) =>
+        [...b.querySelectorAll(".tg-shot")].map((c) => {
+          const t = c.querySelector(".tg-shot__text")!;
+          const s = getComputedStyle(t);
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+          return { h: Math.round(c.getBoundingClientRect().height), lines, lh: parseFloat(s.lineHeight) };
+        }),
+      );
+      expect(new Set(m.map((x) => x.h)).size).toBe(1);
+      for (const x of m) expect(x.lines).toBeLessThanOrEqual(2);
+    });
+  }
+
+  test("reduced motion: Next moves the row immediately", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const vp = band(page).locator(".tg-carousel__viewport");
+    await band(page).getByRole("button", { name: "Next services" }).click();
+    expect(await vp.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+    await ctx.close();
+  });
+});

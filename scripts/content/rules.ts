@@ -36,13 +36,17 @@ export function checkRules(b: ContentBundle, opts: RuleOptions = {}): { errors: 
     mediaKeysIn(src).forEach((k) => needMedia(k, file, "image"));
   };
 
-  // Services: exactly the four FR-003 slugs, categories resolve, 1:1 category.
+  // Services: exactly the seven spec 004 slugs, categories resolve, 1:1 category, unique icon.
   const serviceCats = new Set(b.serviceCategories.map((c) => c.slug));
   const svcSlugs = b.services.map((s) => s.slug).sort();
   if (JSON.stringify(svcSlugs) !== JSON.stringify([...SERVICE_SLUGS].sort()))
     errors.push({ file: "content/services/", message: `services must be exactly ${SERVICE_SLUGS.join(", ")} (found ${svcSlugs.join(", ") || "none"})` });
   const usedCats = new Set<string>();
+  const usedIcons = new Set<string>();
   for (const s of b.services) {
+    if (usedIcons.has(s.icon)) errors.push({ file: s.file, message: `icon "${s.icon}" is already used by another service` });
+    usedIcons.add(s.icon);
+    if (s.copyStatus === "pending-signoff") launch({ file: s.file, message: "wording is pending company sign-off (copyStatus: pending-signoff; spec 004 research.md R8)" });
     if (!serviceCats.has(s.category)) errors.push({ file: s.file, message: `unknown category "${s.category}"` });
     if (usedCats.has(s.category)) errors.push({ file: s.file, message: `category "${s.category}" is already used by another service` });
     usedCats.add(s.category);

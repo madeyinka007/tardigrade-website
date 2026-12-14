@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const PAGES = [
-  "/", "/about", "/services", "/services/hvac-solutions", "/projects", "/projects/category/hvac", "/projects/fixture-complete-project",
+  "/", "/about", "/services", "/services/hvac-solutions", "/services/cctv-and-surveillance", "/services/smart-home-automations",
+  "/services/renewable-energy", "/services/maintenance-and-consultations", "/projects", "/projects/category/hvac", "/projects/fixture-complete-project",
   "/blog", "/blog/category/engineering-maintenance", "/blog/fixture-article-03", "/contact", "/contact?intent=quote", "/contact/thank-you", "/privacy-policy", "/no-such-page",
 ];
 
@@ -20,5 +21,12 @@ test("contact form errors are accessible", async ({ page }) => {
   await page.getByRole("button", { name: "Send Enquiry" }).click();
   await expect(page.locator(".error-summary")).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+});
+
+test("home services band: no serious issues with a card focused (spec 004)", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".services-band .tg-shot a.card-link").nth(1).focus();
+  const results = await new AxeBuilder({ page }).include(".services-band").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 });

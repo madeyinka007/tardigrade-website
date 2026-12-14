@@ -74,6 +74,17 @@ test.describe("contact and enquiry (US1, FR-018–FR-024)", () => {
     await expect(page.getByLabel("Service of Interest")).toHaveValue("");
   });
 
+  test("service select lists the seven services, then General and Other (spec 004)", async ({ page }) => {
+    await page.goto("/contact");
+    const options = (await page.getByLabel("Service of Interest").locator("option").allTextContents()).map((t) => t.trim()).filter(Boolean);
+    expect(options.slice(-9)).toEqual([
+      "Electrical Engineering", "Mechanical Engineering", "HVAC", "CCTV & Surveillance", "Smart Home Automations",
+      "Renewable Energy", "Maintenance & Consultations", "General Engineering Enquiry", "Other",
+    ]);
+    await page.goto("/contact?service=solar-energy-systems");
+    await expect(page.getByLabel("Service of Interest")).toHaveValue("");
+  });
+
   test("thank-you page is not indexed", async ({ page }) => {
     await page.goto("/contact/thank-you");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);

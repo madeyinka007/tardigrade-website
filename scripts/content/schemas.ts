@@ -1,6 +1,7 @@
 // Zod schemas for files in content/ (data-model.md "Content files → tables"). Keys are camelCase
 // and map 1:1 to the columns in src/db/schema. Unknown keys are rejected (.strict()).
 import { z } from "zod";
+import { SERVICE_ICONS, SERVICE_SLUGS } from "../../src/db/schema/services";
 
 const text = z.string().trim().min(1);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be lower-case words joined by hyphens");
@@ -13,7 +14,12 @@ const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const maxWords = (field: string, n: number) => text.refine((s) => words(s) <= n, { message: `${field} must be at most ${n} words` });
 
 
-export const SERVICE_SLUGS = ["hvac-solutions", "mechanical-engineering", "electrical-engineering", "solar-energy-systems"] as const;
+/** Single sentence: no sentence end followed by more text. */
+const oneSentence = (field: string, n: number) =>
+  maxWords(field, n).refine((s) => !/[.!?]\s+\S/.test(s.trim()), { message: `${field} must be a single sentence` });
+
+// Spec 004: the seven services and their icons (data-model.md services.slug, services.icon).
+export { SERVICE_ICONS, SERVICE_SLUGS };
 
 export const companySchema = z
   .object({
@@ -46,7 +52,7 @@ export const homeSchema = z
           .object({
             eyebrow: maxWords("eyebrow", 3),
             headline: maxWords("headline", 6),
-            copy: maxWords("copy", 15).refine((s) => !/[.!?]\s+\S/.test(s.trim()), { message: "copy must be a single sentence" }),
+            copy: oneSentence("copy", 15),
             mediaKey: text.optional(),
             primaryCta: cta,
             secondaryCta: cta.optional(), // not used by the slider (spec 003 FR-005)
@@ -71,6 +77,12 @@ export const serviceSchema = z
     title: text,
     category: slug,
     shortDescription: text.max(220),
+    // Home carousel card (spec 004 data-model.md services.card_summary): ≤ 12 words and ≤ 48
+    // characters, so it fits two lines on the narrowest card (measured, research.md R5).
+    cardSummary: oneSentence("cardSummary", 12).refine((x) => x.length <= 48, { message: "cardSummary must be at most 48 characters" }),
+    icon: z.enum(SERVICE_ICONS),
+    // Drafted wording awaiting company confirmation (spec 004 research.md R8); not stored.
+    copyStatus: z.literal("pending-signoff").optional(),
     featuredMedia: text.optional(),
     capabilityGroups: z.array(z.object({ heading: text.optional(), items: z.array(text).min(1) }).strict()).min(1),
     processSteps: z.array(titled).optional(),

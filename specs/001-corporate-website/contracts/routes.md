@@ -7,10 +7,10 @@ Every public URL the site exposes, its rendering mode, data source and required 
 
 | Route | Mode | Source | Notes |
 |---|---|---|---|
-| `/` | S | home_settings, services, projects (featured_on_home), clients, company_info | Visually hidden `h1`; hero slides use `h2` |
+| `/` | S | home_settings, services, projects (featured_on_home), clients, company_info | Visually hidden `h1`; hero slides use `h2`; services overview is the band in [004 services-carousel](../../004-home-services-carousel/contracts/services-carousel.md) |
 | `/about` | S | company_info | `#standards` anchor on HSE & Quality section (US4-2) |
 | `/services` | S | services (by `sort_order`) | |
-| `/services/{slug}` | S | services + projects via project_categories | `slug` ∈ `hvac-solutions`, `mechanical-engineering`, `electrical-engineering`, `solar-energy-systems` |
+| `/services/{slug}` | S | services + projects via project_categories | `slug` ∈ the seven in [004 service-catalogue](../../004-home-services-carousel/contracts/service-catalogue.md); `/services/solar-energy-systems` 308 → `/services/renewable-energy` |
 | `/projects` | S | v_published_projects | Filter pills = links; "All" has `aria-current="page"` |
 | `/projects/category/{categorySlug}` | S | projects by category | Generated only for categories with ≥ 1 published project; canonical points to itself. A valid category with no published projects → 307 to `/projects` (spec edge case "Empty filter result"); unknown slug → 404 |
 | `/projects/{slug}` | S | projects + related | Sections omitted when empty |
@@ -42,7 +42,7 @@ Unpublished or missing slugs → 404 (US6-2). Trailing slashes: none (`trailingS
 
 ## Global page chrome
 
-- Header: superseded by [002 header-navigation](../../002-header-nav-quote-cta/contracts/header-navigation.md): wordmark → `/`; links Home, About Us, Services (button opening a menu of the four
+- Header: superseded by [002 header-navigation](../../002-header-nav-quote-cta/contracts/header-navigation.md): wordmark → `/`; links Home, About Us, Services (button opening a menu of the seven
   service links + "All Services"), Projects, Blog, Contact; "Get Quote" button → `/contact?intent=quote`.
 - Footer: overview, quick links (Contact, not Contact Us), service links, address, `tel:` links, `mailto:` link,
   Privacy Policy, © {current year} Tardigrade Integrated Technology Limited.

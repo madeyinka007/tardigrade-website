@@ -23,8 +23,9 @@ async function categoriesFor(ids: number[]) {
     .select({ projectId: projectCategories.projectId, slug: serviceCategories.slug, title: serviceCategories.title, id: serviceCategories.id })
     .from(projectCategories)
     .innerJoin(serviceCategories, eq(serviceCategories.id, projectCategories.categoryId))
+    .leftJoin(vPublishedServices, eq(vPublishedServices.categoryId, serviceCategories.id))
     .where(inArray(projectCategories.projectId, ids))
-    .orderBy(serviceCategories.id);
+    .orderBy(vPublishedServices.sortOrder, serviceCategories.id);
   const map = new Map<number, { slug: string; title: string }[]>();
   for (const r of rows) map.set(r.projectId, [...(map.get(r.projectId) ?? []), { slug: r.slug, title: r.title }]);
   return map;
@@ -72,14 +73,15 @@ export const featuredProjects = cache(async () =>
   toCards(await readerDb().select().from(p).where(eq(p.featuredOnHome, true)).orderBy(...newest).limit(6)),
 );
 
-/** Categories with ≥ 1 published project, in category order (FR-012). */
+/** Categories with ≥ 1 published project, in the services' display order (FR-012; spec 004 FR-012). */
 export const populatedCategories = cache(async () =>
   readerDb()
-    .selectDistinct({ id: serviceCategories.id, slug: serviceCategories.slug, title: serviceCategories.title })
+    .selectDistinct({ id: serviceCategories.id, slug: serviceCategories.slug, title: serviceCategories.title, order: vPublishedServices.sortOrder })
     .from(projectCategories)
     .innerJoin(p, eq(p.id, projectCategories.projectId))
     .innerJoin(serviceCategories, eq(serviceCategories.id, projectCategories.categoryId))
-    .orderBy(serviceCategories.id),
+    .leftJoin(vPublishedServices, eq(vPublishedServices.categoryId, serviceCategories.id))
+    .orderBy(vPublishedServices.sortOrder, serviceCategories.id),
 );
 
 export const getProject = cache(async (slug: string) => {

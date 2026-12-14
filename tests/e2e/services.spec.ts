@@ -2,12 +2,16 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import matter from "gray-matter";
 
-const SLUGS = ["hvac-solutions", "mechanical-engineering", "electrical-engineering", "solar-energy-systems"];
+const SLUGS = [
+  "electrical-engineering", "mechanical-engineering", "hvac-solutions", "cctv-and-surveillance",
+  "smart-home-automations", "renewable-energy", "maintenance-and-consultations",
+];
 
 test.describe("services (US2, FR-003, FR-010, FR-011, FR-033)", () => {
-  test("services overview shows four categories, the five-step approach and a consultation CTA", async ({ page }) => {
+  test("services overview shows the seven services in order, the five-step approach and a consultation CTA", async ({ page }) => {
     await page.goto("/services");
-    for (const t of ["HVAC Solutions", "Mechanical Engineering", "Electrical Engineering", "Solar Energy Systems"]) await expect(page.getByRole("heading", { name: t }).first()).toBeVisible();
+    const titles = (await page.locator("main .tg-service__title").allTextContents()).map((t) => t.trim());
+    expect(titles).toEqual(["Electrical Engineering", "Mechanical Engineering", "HVAC", "CCTV & Surveillance", "Smart Home Automations", "Renewable Energy", "Maintenance & Consultations"]);
     await expect(page.locator("main")).toContainText("Testing, Inspection and Commissioning");
     await expect(page.getByRole("link", { name: /Request a Consultation/ })).toBeVisible();
   });
@@ -22,13 +26,29 @@ test.describe("services (US2, FR-003, FR-010, FR-011, FR-033)", () => {
     });
   }
 
-  test("relevant projects are shown for HVAC and omitted for solar (no published projects)", async ({ page }) => {
+  test("relevant projects are shown for HVAC and omitted where none exist; no unsupported solar claims", async ({ page }) => {
     await page.goto("/services/hvac-solutions");
     await expect(page.getByTestId("relevant-projects")).toBeVisible();
-    await page.goto("/services/solar-energy-systems");
-    await expect(page.getByTestId("relevant-projects")).toHaveCount(0);
+    for (const slug of ["renewable-energy", "cctv-and-surveillance", "smart-home-automations", "maintenance-and-consultations"]) {
+      await page.goto(`/services/${slug}`);
+      await expect(page.getByTestId("relevant-projects")).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: /Frequently Asked|FAQ/i })).toHaveCount(0); // no generated FAQs (constitution I)
+    }
+    await page.goto("/services/renewable-energy");
     const text = (await page.locator("main").innerText()).toLowerCase();
-    for (const banned of ["solar farm", "battery manufactur", "panel production"]) expect(text).not.toContain(banned);
+    for (const banned of ["solar farm", "battery", "panel production", "photovoltaic", " pv "]) expect(text).not.toContain(banned);
+  });
+
+  test("the old solar page redirects permanently to Renewable Energy", async ({ request }) => {
+    const res = await request.get("/services/solar-energy-systems", { maxRedirects: 0 });
+    expect(res.status()).toBe(308);
+    expect(res.headers().location).toMatch(/\/services\/renewable-energy$/);
+  });
+
+  test("sitemap lists the seven service pages and not the old slug", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const slug of SLUGS) expect(xml).toContain(`/services/${slug}</loc>`);
+    expect(xml).not.toContain("solar-energy-systems");
   });
 
   test("unknown service slug is 404", async ({ page }) => {

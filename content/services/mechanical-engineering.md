@@ -4,6 +4,9 @@ title: Mechanical Engineering
 category: mechanical
 order: 2
 status: published
+icon: mechanical
+copyStatus: pending-signoff
+cardSummary: Chilled water, pumps, piping and equipment.
 shortDescription: Mechanical installations, chilled water systems, pumps, piping infrastructure, ventilation systems, and associated mechanical equipment.
 seoTitle: Mechanical Engineering Services in Nigeria
 seoDescription: Chilled water piping and pumps, chemical dosing, pressurisation units, cooling tower maintenance and mechanical equipment servicing for buildings and industry.

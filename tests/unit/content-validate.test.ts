@@ -77,6 +77,45 @@ describe("content:validate rules (contracts/content-release.md)", () => {
     });
   });
 
+  describe("seven-service catalogue (spec 004, data-model.md services)", () => {
+    const svc = (fm: string) =>
+      `---\ntitle: Extra\ncategory: hvac\nshortDescription: S\ncapabilityGroups:\n  - items: [One]\norder: 9\nstatus: published\n${fm}\n---\nBody`;
+    const real = (f: string) => readFileSync(`content/services/${f}`, "utf8");
+    const withFm = (f: string, from: RegExp, to: string) => real(f).replace(from, to);
+    it("a missing service fails naming the slug", () => {
+      const { bundle } = loadContent(["content"]);
+      bundle.services = bundle.services.filter((s) => s.slug !== "cctv-and-surveillance");
+      expect(checkRules(bundle).errors.map((e) => e.message).join("\n")).toMatch(/cctv-and-surveillance/);
+    });
+    it("an unknown service slug fails", () => {
+      expect(run({ "services/plumbing.md": svc("cardSummary: Pipes.\nicon: hvac") }).messages).toMatch(/services must be exactly/);
+    });
+    it.each([
+      ["a 13-word cardSummary", "cardSummary: " + "word ".repeat(13).trim(), /cardSummary must be at most 12 words/],
+      ["a two-sentence cardSummary", "cardSummary: One here. Two here.", /cardSummary must be a single sentence/],
+      ["a 49-character cardSummary", "cardSummary: " + "abcdefgh ".repeat(5) + "abcd", /cardSummary must be at most 48 characters/],
+      ["an icon outside the list", "icon: rocket", /icon/],
+    ])("rejects %s", (_n, line, msg) => {
+      const key = line.split(":")[0]!;
+      const file = withFm("hvac-solutions.md", new RegExp(`^${key}:.*$`, "m"), line);
+      expect(run({ "services/hvac-solutions.md": file }).messages).toMatch(msg);
+    });
+    it("a missing icon fails", () => {
+      expect(run({ "services/hvac-solutions.md": withFm("hvac-solutions.md", /^icon:.*\n/m, "") }).messages).toMatch(/icon/);
+    });
+    it("a duplicate icon fails", () => {
+      expect(run({ "services/hvac-solutions.md": withFm("hvac-solutions.md", /^icon:.*$/m, "icon: electrical") }).messages).toMatch(/icon "electrical" is already used/);
+    });
+    it("copyStatus pending-signoff warns, and fails with --strict", () => {
+      expect(run({}).warnings.map((w) => w.message).join("\n")).toMatch(/pending company sign-off/);
+      expect(run({}, true).messages).toMatch(/pending company sign-off/);
+    });
+    it("relatedService must be one of the seven slugs", () => {
+      const a = "---\ntitle: A\ncategory: engineering-maintenance\nexcerpt: E\nrelatedService: solar-energy-systems\n---\nBody";
+      expect(run({ "articles/a.md": a }).messages).toMatch(/relatedService/);
+    });
+  });
+
   it("splits project bodies into sections", () => {
     expect(splitProjectSections("# Overview\nA\n# Scope\nB\n# Execution\nC")).toEqual({ overview: "A", scope: "B", execution: "C", rest: "" });
   });

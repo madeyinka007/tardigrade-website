@@ -20,3 +20,16 @@ Use for every content pull request and before launch (T128).
 - All 12 client names: awaiting written approval → hidden.
 - Service FAQs: none written, because answers need company confirmation → section omitted.
 - Photographs, Privacy Policy text and approved articles: not yet supplied.
+
+## Drafted service wording awaiting company sign-off (spec 004, 2026-12-14)
+
+Source: the owner's written instruction of 2026-12-14 naming seven services, plus the brief. Each file
+below carries `copyStatus: pending-signoff`; `pnpm content:validate --strict` (the launch gate) fails
+until the company confirms the wording and the line is removed.
+
+- [ ] Card summaries for all seven services (`cardSummary` in `content/services/*.md`, listed in `notes.md` Home Section 3).
+- [ ] `content/services/renewable-energy.md`: name change from Solar Energy Systems; capabilities unchanged (three solar works only).
+- [ ] `content/services/cctv-and-surveillance.md`: drawn from the Electrical Engineering list (CCTV, security, public address, cabling).
+- [ ] `content/services/smart-home-automations.md`: owner's instruction only; the company to supply scope.
+- [ ] `content/services/maintenance-and-consultations.md`: drawn from the brief's consultation, maintenance and support wording.
+- [ ] Photographs for all seven services (cards show the neutral placeholder until supplied).

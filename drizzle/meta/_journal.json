@@ -15,6 +15,13 @@
       "when": 1797232118015,
       "tag": "0001_roles_views",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797261186284,
+      "tag": "0002_seven_services",
+      "breakpoints": true
     }
   ]
 }

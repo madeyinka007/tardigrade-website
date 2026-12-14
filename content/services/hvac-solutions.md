@@ -1,9 +1,12 @@
 ---
 # Source: notes.md Page 01 Section 3 (short description) and Page 03 Section 2 (description, capabilities).
-title: HVAC Solutions
+title: HVAC
 category: hvac
-order: 1
+order: 3
 status: published
+icon: hvac
+copyStatus: pending-signoff
+cardSummary: Air conditioning and ventilation, end to end.
 shortDescription: Comprehensive heating, ventilation, and air conditioning services, including system design, installation, commissioning, maintenance, and optimisation.
 seoTitle: HVAC Installation and Maintenance in Nigeria
 seoDescription: HVAC design, installation, commissioning and maintenance for commercial, hospitality and industrial facilities in Nigeria, from split units to chillers.

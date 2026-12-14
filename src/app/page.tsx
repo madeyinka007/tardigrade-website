@@ -1,8 +1,7 @@
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { Clients, FeaturedProjects, IntroSplit, QualitySafety, WhyChoose } from "@/components/home/HomeSections";
-import { ServiceCards } from "@/components/home/ServiceCards";
+import { ServicesCarousel } from "@/components/home/ServicesCarousel";
 import { CtaBand } from "@/components/shared/CtaBand";
-import { SectionHeader } from "@/components/shared/SectionHeader";
 import { getHome } from "@/db/queries/home";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { POSITIONING, SITE_NAME } from "@/lib/site";
@@ -24,15 +23,10 @@ export default async function HomePage() {
       </h1>
       <HeroSlider slides={slides} />
       <IntroSplit heading={settings.introHeading} body={settings.introBody} />
-      <section className="section container" aria-labelledby="services-title">
-        <SectionHeader
-          eyebrow="Our services"
-          title="Comprehensive Engineering Solutions"
-          id="services-title"
-          lead="We provide integrated engineering services designed to meet the operational requirements of modern buildings, commercial facilities, and industrial environments."
-        />
-        <ServiceCards services={services} />
-      </section>
+      <ServicesCarousel
+        services={services}
+        lead="We provide integrated engineering services designed to meet the operational requirements of modern buildings, commercial facilities, and industrial environments."
+      />
       <WhyChoose items={settings.whyChoose} />
       <FeaturedProjects projects={projects} />
       <Clients clients={clients} />

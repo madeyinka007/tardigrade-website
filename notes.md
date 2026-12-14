@@ -20,6 +20,16 @@ Tardigrade Integrated Technology Limited is an engineering solutions provider sp
 - Solar energy systems.
 - Engineering consultation, repairs, servicing, and maintenance.
 
+**Service list (owner's written instruction, 2026-12-14; spec 004).** The website presents seven
+services, in this order: Electrical Engineering | Mechanical Engineering | HVAC | CCTV & Surveillance |
+Smart Home Automations | Renewable Energy | Maintenance & Consultations. This instruction is the
+source for the service list. CCTV & Surveillance draws on the Electrical Engineering capabilities
+below; Renewable Energy is the former Solar Energy Systems with the same three capabilities;
+Maintenance & Consultations draws on the consultation, maintenance and support described throughout
+this brief; Smart Home Automations has no further detail yet. Wording for the four new or renamed
+services and every home card summary is **Draft – awaiting company sign-off** (see
+`docs/content-review-checklist.md`).
+
 The company provides end-to-end engineering services, from initial consultation and technical design through procurement, installation, commissioning, maintenance, and final project handover.
 
 ### Primary Website Objectives
@@ -212,31 +222,33 @@ CTA: Discover Our Company
 
 ### Section 3: Core Services Overview
 
+**Layout (spec 004):** a dark "Our Services" band with a centred pill label, heading and introduction,
+a carousel of image cards (photo with the service icon in a notch, service name, divider, a short
+card summary and an arrow), previous/next buttons at the sides (below the cards on phones) and one
+"View All Services" button. Three cards on desktop, two on tablets, one plus the edge of the next on
+phones; no autoplay.
+
+**Label:** Our Services
+
 **Heading:** Comprehensive Engineering Solutions
 
 **Introduction:**
 
 We provide integrated engineering services designed to meet the operational requirements of modern buildings, commercial facilities, and industrial environments.
 
-Present four primary service categories:
+Present the seven services, each with a representative image, icon, card summary (at most 12 words
+and 48 characters) and a link to its service detail page. Card summaries are **Draft – awaiting
+company sign-off**:
 
-**01. HVAC Solutions**
-
-Comprehensive heating, ventilation, and air conditioning services, including system design, installation, commissioning, maintenance, and optimisation.
-
-**02. Mechanical Engineering**
-
-Mechanical installations, chilled water systems, pumps, piping infrastructure, ventilation systems, and associated mechanical equipment.
-
-**03. Electrical Engineering**
-
-Electrical design, installations, power distribution, lighting, electrical infrastructure, security systems, and industrial electrical solutions.
-
-**04. Solar Energy Systems**
-
-Solar inverter installations and associated electrical infrastructure to support efficient and dependable energy solutions.
-
-Each service should have a concise description, representative image, and Learn More link leading to its corresponding service detail page.
+| # | Service | Card summary |
+|---|---|---|
+| 01 | Electrical Engineering | Power, lighting, generators and UPS systems. |
+| 02 | Mechanical Engineering | Chilled water, pumps, piping and equipment. |
+| 03 | HVAC | Air conditioning and ventilation, end to end. |
+| 04 | CCTV & Surveillance | CCTV, security and public address systems. |
+| 05 | Smart Home Automations | Automation linked to your electrical systems. |
+| 06 | Renewable Energy | Solar inverters, integration and connections. |
+| 07 | Maintenance & Consultations | Consultation, repairs, maintenance and support. |
 
 ### Section 4: Why Choose Tardigrade
 
@@ -441,13 +453,13 @@ This page should allow visitors to understand the company's major service divisi
 
 **Supporting copy:**
 
-Tardigrade Integrated Technology delivers integrated engineering solutions across HVAC, mechanical, electrical, and solar energy systems.
+Tardigrade Integrated Technology delivers integrated engineering solutions across electrical, mechanical and HVAC systems, CCTV and surveillance, smart home automation, renewable energy, and maintenance and consultation.
 
 From system design and installation to maintenance and technical support, we provide practical solutions that meet the operational requirements of commercial buildings and industrial facilities.
 
 ### Section 2: Primary Service Categories
 
-Create four clearly differentiated service categories.
+Create seven clearly differentiated service categories, listed on the site in the order given under Business Positioning (Electrical, Mechanical, HVAC, CCTV & Surveillance, Smart Home Automations, Renewable Energy, Maintenance & Consultations). The site labels the HVAC service "HVAC".
 
 #### 01. Heating, Ventilation and Air Conditioning (HVAC)
 
@@ -516,11 +528,13 @@ Key capabilities:
 - Public address systems.
 - CCTV systems.
 
-#### 04. Solar Energy Systems
+#### 04. Renewable Energy (formerly Solar Energy Systems)
 
 Description:
 
 We provide solar-related electrical installation services, including solar inverter installation and associated power infrastructure.
+
+Short description (Draft – awaiting company sign-off): Solar inverter installation with associated electrical integration and power distribution and connection works.
 
 Key capabilities:
 
@@ -529,6 +543,40 @@ Key capabilities:
 - Power distribution and connection works.
 
 Do not introduce unsupported solar capabilities such as solar farm development, battery manufacturing, or solar panel production.
+
+#### 05. CCTV & Surveillance (Draft – awaiting company sign-off)
+
+Short description: Installation of CCTV and security systems for commercial, industrial and institutional facilities, delivered as part of our electrical engineering services.
+
+Key capabilities (from the Electrical Engineering list and Home Section 3):
+
+- CCTV systems.
+- Security systems.
+- Public address systems.
+- Associated power and control cabling.
+
+#### 06. Smart Home Automations (Draft – awaiting company sign-off)
+
+Short description: Smart home automation installation for residential and commercial properties, integrated with the building's electrical systems.
+
+Key capabilities (owner's instruction only; the company to supply detail):
+
+- Automation installation.
+- Integration with existing electrical systems.
+
+#### 07. Maintenance & Consultations (Draft – awaiting company sign-off)
+
+Short description: Consultation, requirements assessment, repairs, maintenance and ongoing technical support for HVAC, mechanical and electrical systems.
+
+Key capabilities (from Business Positioning, Why Choose Tardigrade and Our Engineering Approach):
+
+- Consultation and requirements assessment.
+- Preventive maintenance and repairs.
+- Testing, inspection and commissioning.
+- Handover and ongoing technical support.
+- After-sales support.
+
+New services show no FAQs until the company supplies them.
 
 ### Section 3: Our Engineering Approach
 
@@ -564,10 +612,13 @@ Each service must have its own dedicated URL and comprehensive information.
 
 Suggested URL structure:
 
-- /services/hvac-solutions
-- /services/mechanical-engineering
 - /services/electrical-engineering
-- /services/solar-energy-systems
+- /services/mechanical-engineering
+- /services/hvac-solutions
+- /services/cctv-and-surveillance
+- /services/smart-home-automations
+- /services/renewable-energy (formerly /services/solar-energy-systems, which redirects)
+- /services/maintenance-and-consultations
 
 ### Required Content Structure
 
@@ -640,12 +691,15 @@ Allow visitors to explore projects by service category.
 Suggested filters:
 
 - All Projects
-- HVAC
-- Mechanical
 - Electrical
-- Solar
+- Mechanical
+- HVAC
+- CCTV & Surveillance
+- Smart Home
+- Renewable Energy
+- Maintenance
 
-Only display categories for which project records are available.
+(One per service, in the service order; spec 004.) Only display categories for which project records are available.
 
 ### Section 3: Project Listing
 
@@ -916,10 +970,13 @@ Create a professional project enquiry form with the following fields:
 
 Service of Interest should include:
 
-- HVAC Solutions.
-- Mechanical Engineering.
 - Electrical Engineering.
-- Solar Energy Systems.
+- Mechanical Engineering.
+- HVAC.
+- CCTV & Surveillance.
+- Smart Home Automations.
+- Renewable Energy.
+- Maintenance & Consultations.
 - General Engineering Enquiry.
 - Other.
 
@@ -974,10 +1031,13 @@ A short description of Tardigrade Integrated Technology Limited and its engineer
 
 **Our Services**
 
-- HVAC Solutions
-- Mechanical Engineering
 - Electrical Engineering
-- Solar Energy Systems
+- Mechanical Engineering
+- HVAC
+- CCTV & Surveillance
+- Smart Home Automations
+- Renewable Energy
+- Maintenance & Consultations
 
 **Contact Information**
 

@@ -4,12 +4,19 @@ import { publicationStatus } from "./enums";
 import { media, timestamps } from "./media";
 import type { CapabilityGroup, Faq, TitledText } from "./types";
 
+// Spec 004: the seven services in the owner's order (data-model.md services.slug).
 export const SERVICE_SLUGS = [
-  "hvac-solutions",
-  "mechanical-engineering",
   "electrical-engineering",
-  "solar-energy-systems",
+  "mechanical-engineering",
+  "hvac-solutions",
+  "cctv-and-surveillance",
+  "smart-home-automations",
+  "renewable-energy",
+  "maintenance-and-consultations",
 ] as const;
+
+// data-model.md services.icon
+export const SERVICE_ICONS = ["electrical", "mechanical", "hvac", "cctv", "smart-home", "renewable", "maintenance"] as const;
 
 // data-model.md service_categories
 export const serviceCategories = pgTable("service_categories", {
@@ -38,13 +45,16 @@ const servicesColumns = () => ({
     seoDescription: text("seo_description"),
     status: publicationStatus("status").notNull().default("draft"),
     ...timestamps,
+    // Spec 004 (appended so the SELECT * view keeps its column order); required by content:validate.
+    cardSummary: text("card_summary"),
+    icon: text("icon"),
   });
 
 export const services = pgTable(
   "services",
   servicesColumns(),
   (t) => [
-    check("services_slug", sql`${t.slug} IN ('hvac-solutions','mechanical-engineering','electrical-engineering','solar-energy-systems')`),
+    check("services_slug", sql`${t.slug} IN ('electrical-engineering','mechanical-engineering','hvac-solutions','cctv-and-surveillance','smart-home-automations','renewable-energy','maintenance-and-consultations')`),
     check("services_short_desc", sql`char_length(${t.shortDescription}) <= 220`),
     check("services_seo_title", sql`${t.seoTitle} IS NULL OR char_length(${t.seoTitle}) <= 60`),
     check("services_seo_desc", sql`${t.seoDescription} IS NULL OR char_length(${t.seoDescription}) <= 160`),
