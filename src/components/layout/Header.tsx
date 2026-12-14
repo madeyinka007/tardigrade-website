@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { getServiceMenu } from "@/db/queries/shared";
-import { Disc } from "../shared/Icon";
 import { MobileNav } from "./MobileNav";
 import { NavLink } from "./NavLink";
+import { QuoteLink } from "./QuoteLink";
 import { ServicesMenu } from "./ServicesMenu";
 
-/** Same header on every page (FR-002): wordmark (no logo yet, FR-037), five links, Contact Us pill. */
+/** Same header on every page (001 FR-002; 002 FR-001): wordmark (no logo yet), six links, header CTA. */
 export async function Header() {
   const services = await getServiceMenu();
   return (
@@ -21,12 +21,11 @@ export async function Header() {
             <ServicesMenu services={services} />
             <li><NavLink href="/projects">Projects</NavLink></li>
             <li><NavLink href="/blog">Blog</NavLink></li>
+            <li><NavLink href="/contact">Contact</NavLink></li>
           </ul>
         </nav>
         <div className="tg-nav__end">
-          <Link className="tg-btn header-cta" href="/contact">
-            Contact Us <Disc />
-          </Link>
+          <QuoteLink />
           <MobileNav services={services} />
         </div>
       </div>

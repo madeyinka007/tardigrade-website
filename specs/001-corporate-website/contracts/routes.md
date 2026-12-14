@@ -18,7 +18,7 @@ Every public URL the site exposes, its rendering mode, data source and required 
 | `/blog/page/{n}` | S | articles | 9 per page; `n ≥ 2`; `/blog/page/1` → 308 `/blog` |
 | `/blog/category/{categorySlug}` | S | articles by category | Only categories with ≥ 1 article; paginated as `/blog/category/{slug}/page/{n}` |
 | `/blog/{slug}` | S | articles + prev/next + related | |
-| `/contact` | R | company_info | `GET ?service={serviceSlug}` pre-selects; form posts to the `submitEnquiry` Server Action, see [enquiry-submission.md](enquiry-submission.md) |
+| `/contact` | R | company_info | `GET ?service={serviceSlug}` pre-selects; `?intent=quote` pre-fills Subject "Quote request" ([002 contact-prefill](../../002-header-nav-quote-cta/contracts/contact-prefill.md)); form posts to the `submitEnquiry` Server Action, see [enquiry-submission.md](enquiry-submission.md) |
 | `/contact/thank-you` | S | — | `noindex` |
 | `/privacy-policy` | S | pages | |
 | (not found) | S | — | `app/not-found.tsx`, served with status 404 |
@@ -42,8 +42,8 @@ Unpublished or missing slugs → 404 (US6-2). Trailing slashes: none (`trailingS
 
 ## Global page chrome
 
-- Header: wordmark → `/`; links Home, About Us, Services (button opening a menu of the four
-  service links + "All Services"), Projects, Blog; Contact Us pill → `/contact`.
-- Footer: overview, quick links, service links, address, `tel:` links, `mailto:` link,
+- Header: superseded by [002 header-navigation](../../002-header-nav-quote-cta/contracts/header-navigation.md): wordmark → `/`; links Home, About Us, Services (button opening a menu of the four
+  service links + "All Services"), Projects, Blog, Contact; "Get Quote" button → `/contact?intent=quote`.
+- Footer: overview, quick links (Contact, not Contact Us), service links, address, `tel:` links, `mailto:` link,
   Privacy Policy, © {current year} Tardigrade Integrated Technology Limited.
 - Skip link "Skip to main content" as first focusable element.

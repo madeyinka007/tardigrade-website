@@ -16,8 +16,8 @@ export const metadata = buildMetadata({
   path: "/contact",
 });
 
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
-  const { service } = await searchParams;
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ service?: string; intent?: string }> }) {
+  const { service, intent } = await searchParams;
   const preselect = SERVICE_OPTIONS.some((o) => o.value === service) ? service : undefined; // unknown → none
   const c = await getCompanyInfo();
   const ticket = issueFormTicket();
@@ -35,6 +35,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div className="detail-layout">
           <EnquiryForm
             preselect={preselect}
+            defaultSubject={intent === "quote" ? "Quote request" : undefined} // contracts/contact-prefill.md
             formToken={ticket.formToken}
             startedAt={ticket.startedAt}
             turnstileSiteKey={process.env.TURNSTILE_SITE_KEY || undefined}
