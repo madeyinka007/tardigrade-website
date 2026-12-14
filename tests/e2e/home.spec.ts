@@ -47,7 +47,6 @@ test.describe("home (US1, FR-007)", () => {
     const order = [
       "Engineering Expertise. Reliable Execution.",
       "Comprehensive Engineering Solutions",
-      "A Dependable Engineering Partner",
       "Engineering Experience in Action",
       "Quality and Safety at Every Stage",
       "Have an Engineering Project in Mind?",
@@ -56,6 +55,7 @@ test.describe("home (US1, FR-007)", () => {
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     await expect(page.getByRole("heading", { name: "Trusted Across Different Industries" })).toHaveCount(1); // fixture client approved
+    await expect(page.getByRole("heading", { name: "A Dependable Engineering Partner" })).toHaveCount(0); // removed at the owner's request (2026-12-14)
   });
 
   test("slider: prev/next, dots, arrow keys, pause; hidden slides are inert", async ({ page }, info) => {

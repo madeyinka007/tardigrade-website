@@ -1,5 +1,5 @@
 import { HeroSlider } from "@/components/home/HeroSlider";
-import { Clients, IntroSplit, QualitySafety, WhyChoose } from "@/components/home/HomeSections";
+import { Clients, IntroSplit, QualitySafety } from "@/components/home/HomeSections";
 import { ProjectsShowcase } from "@/components/home/ProjectsShowcase";
 import { ServicesCarousel } from "@/components/home/ServicesCarousel";
 import { CtaBand } from "@/components/shared/CtaBand";
@@ -28,7 +28,6 @@ export default async function HomePage() {
         services={services}
         lead="We provide integrated engineering services designed to meet the operational requirements of modern buildings, commercial facilities, and industrial environments."
       />
-      <WhyChoose items={settings.whyChoose} />
       <ProjectsShowcase
         projects={projects}
         filters={featuredFilters}

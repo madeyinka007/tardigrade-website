@@ -252,6 +252,9 @@ company sign-off**:
 
 ### Section 4: Why Choose Tardigrade
 
+**Removed from the home page at the owner's request (2026-12-14).** The five principles below are
+still shown on each service detail page ("Why Choose Tardigrade").
+
 **Heading:** A Dependable Engineering Partner
 
 Communicate the company's differentiating strengths using five key principles:
