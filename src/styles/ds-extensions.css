@@ -862,3 +862,29 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .testimonials .tg-carousel__viewport { scroll-behavior: auto; }
 }
+
+/* ---------- Home latest articles (spec 008, contracts/latest-articles-section.md) ----------
+ * The blog's tg-post card in its "home" form (proposal P26) in a wrapping, centred row: 1/2/3 per
+ * row, equal heights, Read More at the bottom, titles clamped to three lines, and the arrow turns
+ * brand on card hover or keyboard focus (the bundle only reacts to hovering the Read More text). */
+.latest-articles > .tg-head { margin-bottom: var(--space-7); }
+.latest-articles__list { --per: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); }
+.latest-articles__list > li { display: flex; flex: 0 0 calc((100% - var(--space-5) * (var(--per) - 1)) / var(--per)); min-width: 0; }
+.latest-articles__list .tg-post { width: 100%; }
+.latest-articles__list .tg-post__body { flex: 1; }
+.article-card--home .tg-post__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.article-card--home .tg-more { margin-top: auto; }
+.article-card--home .tg-more .tg-disc { transition: background-color .2s ease; }
+.article-card--home:is(:hover, :has(.card-link:focus-visible)) .tg-more .tg-disc { background: var(--brand); }
+
+@media (min-width: 768px) {
+  .latest-articles__list { --per: 2; }
+}
+
+@media (min-width: 1024px) {
+  .latest-articles__list { --per: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-card--home .tg-more .tg-disc { transition: none; }
+}

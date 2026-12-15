@@ -77,3 +77,13 @@ for (const w of [1280, 360]) {
     expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });
 }
+
+for (const w of [1280, 360]) {
+  test(`home latest articles at ${w}px with a card focused: no serious issues (spec 008)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    await page.locator("#latest-articles .card-link").first().focus();
+    const results = await new AxeBuilder({ page }).include(".latest-articles").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  });
+}

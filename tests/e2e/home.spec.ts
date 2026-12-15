@@ -50,6 +50,7 @@ test.describe("home (US1, FR-007)", () => {
       "Engineering Excellence in Every Project.",
       "Trusted Across Different Industries",
       "What Our Clients Say",
+      "Read Our Latest News",
       "Have an Engineering Project in Mind?",
     ];
     const idx = order.map((h) => headings.indexOf(h));
@@ -900,4 +901,140 @@ test.describe("home testimonials: samples and approved testimonials (spec 007 US
     await expect(tSec(page).getByRole("button", { name: "Next testimonials" })).toBeHidden();
     await expect(tSec(page).getByRole("button", { name: "Previous testimonials" })).toBeHidden();
   });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Spec 008: home latest articles (contracts/latest-articles-section.md)
+const laSec = (page: Page) => page.locator("section#latest-articles");
+const laCards = (page: Page) => laSec(page).locator("article.article-card--home");
+
+test.describe("home latest articles (spec 008 US1)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("below the testimonials; pill, heading, the three newest articles with category, date, author, title", async ({ page }) => {
+    // The three newest published articles, from the blog listing (featured + list) by date.
+    await page.goto("/blog");
+    const newest = (
+      await page.locator("main article").evaluateAll((els) =>
+        els.map((e) => ({ t: e.querySelector("h2 a, h3 a")?.textContent?.trim() ?? "", d: e.querySelector("time")?.getAttribute("datetime") ?? "" })),
+      )
+    )
+      .filter((x) => x.t && x.d)
+      .sort((x, y) => y.d.localeCompare(x.d))
+      .slice(0, 3)
+      .map((x) => x.t);
+    await page.goto("/");
+    const sec = laSec(page);
+    await expect(sec).toHaveAttribute("aria-labelledby", "latest-articles-title");
+    await expect(sec.locator("#latest-articles-title")).toHaveText("Read Our Latest News");
+    await expect(sec.locator(".tg-pretitle")).toHaveText(/Latest Articles/i);
+    const order = await page.evaluate(() => {
+      const ids = ["testimonials", "latest-articles", "final-cta-title"].map((id) => document.getElementById(id)!);
+      return ids.every((e, i) => i === 0 || (ids[i - 1]!.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+    });
+    expect(order).toBe(true);
+    await expect(laCards(page)).toHaveCount(3);
+    expect((await laCards(page).locator("h3").allTextContents()).map((t) => t.trim())).toEqual(newest);
+    for (let i = 0; i < 3; i++) {
+      const c = laCards(page).nth(i);
+      await expect(c.locator("h3 a")).toHaveAttribute("href", /^\/blog\/[a-z0-9-]+$/);
+      await expect(c.locator(".tg-notch--label")).not.toBeEmpty();
+      await expect(c.locator(".tg-meta time")).toHaveAttribute("datetime", /\d{4}-\d{2}-\d{2}/);
+      await expect(c.locator(".tg-meta")).toContainText(/By \S/);
+      await expect(c.locator(".tg-meta .tg-i--user")).toHaveCount(1);
+      await expect(c.locator(".tg-more")).toContainText("Read More");
+      await expect(c.locator("p")).toHaveCount(0); // no excerpt
+      await expect(c.locator(".tg-meta")).not.toContainText("min read");
+      expect(await c.locator(".tg-media-wrap img, .tg-media-wrap .tg-media--light").count()).toBeGreaterThan(0);
+    }
+  });
+
+  test("desktop: one row, equal heights, Read More aligned, titles ≤ 3 lines", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const m = await laCards(page).evaluateAll((els) => els.map((e) => {
+      const r = e.getBoundingClientRect();
+      const h = e.querySelector("h3")!;
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      return { top: Math.round(r.top), h: Math.round(r.height), more: Math.round(e.querySelector(".tg-more")!.getBoundingClientRect().top), lines: Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)) };
+    }));
+    expect(new Set(m.map((x) => x.top)).size).toBe(1);
+    expect(new Set(m.map((x) => x.h)).size).toBe(1);
+    expect(new Set(m.map((x) => x.more)).size).toBe(1);
+    for (const x of m) expect(x.lines).toBeLessThanOrEqual(3);
+  });
+
+  test("hover and keyboard focus both turn the arrow brand; focus shows the outline", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const b = await brand(page);
+    const disc = (i: number) => laCards(page).nth(i).locator(".tg-more .tg-disc");
+    await laCards(page).nth(0).hover();
+    await expect(disc(0)).toHaveCSS("background-color", b);
+    await page.mouse.move(0, 0);
+    await laCards(page).nth(1).locator("h3 a").focus();
+    await expect(disc(1)).toHaveCSS("background-color", b);
+    await expect(laCards(page).nth(1)).not.toHaveCSS("outline-style", "none");
+  });
+
+  test("clicking the photo opens the article", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const href = await laCards(page).first().locator("h3 a").getAttribute("href");
+    // Click where the photo is, as a visitor would: the card's stretched link covers it. The site
+    // scrolls smoothly, so wait for the scroll to settle before measuring.
+    await laCards(page).first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const box = (await laCards(page).first().locator(".tg-media-wrap").boundingBox())!;
+    await page.mouse.click(box.x + 40, box.y + 40);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
+  test("tablet two per row (third centred below); phone one per row", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/");
+    const at800 = await laCards(page).evaluateAll((els) => {
+      const list = els[0]!.closest("ul")!.getBoundingClientRect();
+      const r = els.map((e) => e.getBoundingClientRect());
+      return { rows: new Set(r.map((x) => Math.round(x.top))).size, thirdCentre: r[2]!.left + r[2]!.width / 2, listCentre: list.left + list.width / 2 };
+    });
+    expect(at800.rows).toBe(2);
+    expect(Math.abs(at800.thirdCentre - at800.listCentre)).toBeLessThanOrEqual(1);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.waitForTimeout(100);
+    const rows = await laCards(page).evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+    expect(rows).toBe(3);
+  });
+
+  for (const w of [320, 768, 1920]) {
+    test(`no page overflow at ${w}px`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    });
+  }
+
+  test("a single article is one centred card", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await laSec(page).evaluate((s) => {
+      s.querySelectorAll(".latest-articles__list > li").forEach((li, i) => i > 0 && li.remove());
+      s.querySelector(".latest-articles__list")!.setAttribute("data-count", "1");
+    });
+    const c = await laSec(page).evaluate((s) => {
+      const list = s.querySelector(".latest-articles__list")!.getBoundingClientRect();
+      const card = s.querySelector(".latest-articles__list > li")!.getBoundingClientRect();
+      return { list: list.left + list.width / 2, card: card.left + card.width / 2 };
+    });
+    expect(Math.abs(c.card - c.list)).toBeLessThanOrEqual(1);
+  });
+});
+
+test("latest articles without JavaScript: cards are plain links (spec 008)", async ({ page }, info) => {
+  test.skip(info.project.name !== "no-js");
+  await page.goto("/");
+  const href = await laCards(page).first().locator("h3 a").getAttribute("href");
+  await laCards(page).first().locator("h3 a").click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
