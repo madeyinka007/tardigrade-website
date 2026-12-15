@@ -154,6 +154,51 @@ describe("content:validate rules (contracts/content-release.md)", () => {
     });
   });
 
+  describe("testimonials (spec 007, data-model.md Testimonial)", () => {
+    const real = { slug: "t-real", quote: "Good work, on time.", personName: "Ada Obi", personRole: "Facility Manager", rating: 5, approvedBy: "Ada Obi, Facility Manager", approvedAt: "2026-12-01" };
+    const sample = { slug: "t-sample", sample: true, quote: "Good work.", personName: "Sample Client", personRole: "Manager", rating: 5 };
+    const yaml = (items: Record<string, unknown>[]) => items.map((i) => "- " + JSON.stringify(i)).join("\n") + "\n";
+    const t = (items: Record<string, unknown>[], strict = false) => run({ "testimonials.yaml": yaml(items) }, strict);
+    const withClient = (yamlClients: string, items: Record<string, unknown>[]) => run({ "clients.yaml": yamlClients, "testimonials.yaml": yaml(items) });
+    it("accepts an approved testimonial and a sample", () => {
+      expect(t([real, sample]).messages).toBe("");
+    });
+    it("a non-sample needs approvedBy and approvedAt, naming the slug", () => {
+      expect(t([{ ...real, approvedBy: undefined }]).messages).toMatch(/testimonial "t-real".*approvedBy and approvedAt/);
+      expect(t([{ ...real, approvedAt: undefined }]).messages).toMatch(/testimonial "t-real".*approvedBy and approvedAt/);
+    });
+    it("rating must be 5", () => {
+      expect(t([{ ...real, rating: 4 }]).messages).toMatch(/rating must be 5/);
+    });
+    it.each([
+      ["41 words", { quote: "word ".repeat(41).trim() + "." }, /quote must be at most 40 words/],
+      ["201 characters", { quote: "abcdefghij".repeat(20) + "." }, /quote must be at most 200 characters/],
+    ])("rejects a quote of %s", (_n, patch, msg) => {
+      expect(t([{ ...real, ...patch }]).messages).toMatch(msg);
+    });
+    it.each([
+      ["a client", { client: "fixture-approved-client" }],
+      ["a photo", { photo: "x.png" }],
+      ["approvedBy", { approvedBy: "Someone" }],
+      ["approvedAt", { approvedAt: "2026-12-01" }],
+      ["a real-looking name", { personName: "Ada Obi" }],
+    ])("a sample with %s fails", (_n, patch) => {
+      expect(t([{ ...sample, ...patch }]).messages).toMatch(/sample testimonial "t-sample"/);
+    });
+    it("client must exist and have an approved name", () => {
+      expect(t([{ ...real, client: "nobody" }]).messages).toMatch(/testimonial "t-real".*unknown client "nobody"/);
+      expect(withClient("- { slug: hidden-co, name: Hidden Co }", [{ ...real, client: "hidden-co" }]).messages).toMatch(/client "hidden-co" name is not approved/);
+    });
+    it("photoApproved needs a photo, and the photo must be in media.yaml", () => {
+      expect(t([{ ...real, photoApproved: true }]).messages).toMatch(/photoApproved requires photo/);
+      expect(t([{ ...real, photo: "missing.png", photoApproved: true }]).messages).toMatch(/"missing.png" is not listed in media.yaml/);
+    });
+    it("samples warn, and fail with --strict", () => {
+      expect(t([sample]).warnings.map((w) => w.message).join("\n")).toMatch(/sample testimonial "t-sample" must be replaced before launch/);
+      expect(t([sample], true).messages).toMatch(/sample testimonial "t-sample" must be replaced before launch/);
+    });
+  });
+
   it("splits project bodies into sections", () => {
     expect(splitProjectSections("# Overview\nA\n# Scope\nB\n# Execution\nC")).toEqual({ overview: "A", scope: "B", execution: "C", rest: "" });
   });

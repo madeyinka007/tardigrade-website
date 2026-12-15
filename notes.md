@@ -338,6 +338,21 @@ Showcase available client logos and names, including:
 
 Only use approved client logos and accurately represent the company's relationship with each organisation.
 
+### Section 6a: Testimonials (spec 007)
+
+**Layout:** below Our Clients, on the light page background: the label "Testimonials" in an
+outlined pill and the centred heading "What Our Clients Say", then a row of white quote cards
+(three on desktop, two on tablets, one plus the edge of the next on phones) with round
+previous/next buttons at the sides (below the row on phones). Each card shows five stars, a pale
+quotation mark, the quotation, the person's name and, below it, their role (and organisation, when
+that client's name is approved), with their photo (or initials) in a notch at the lower-right
+corner.
+
+**Rules:** only real testimonials with the client's written approval (who and when), the client's
+five-star rating and, for a photo, separate consent. Until real testimonials are collected, five
+clearly marked sample testimonials are shown before launch, each tagged "Sample"; they cannot reach
+the launched site. Collect real ones with `docs/testimonial-request-email.md`.
+
 ### Section 7: Quality, Health and Safety
 
 **Removed from the home page at the owner's request (2026-12-14).** The wording below is kept in

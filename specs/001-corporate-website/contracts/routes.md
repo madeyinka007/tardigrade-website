@@ -7,7 +7,7 @@ Every public URL the site exposes, its rendering mode, data source and required 
 
 | Route | Mode | Source | Notes |
 |---|---|---|---|
-| `/` | S | home_settings, services, projects (featured_on_home), clients, company_info | Visually hidden `h1`; hero slides use `h2`; services overview is the band in [004 services-carousel](../../004-home-services-carousel/contracts/services-carousel.md); featured projects are the showcase in [005 projects-showcase](../../005-home-projects-showcase/contracts/projects-showcase.md); the clients section (four commitments and logo grid) is [006 clients-section](../../006-home-clients-approach/contracts/clients-section.md) |
+| `/` | S | home_settings, services, projects (featured_on_home), clients, company_info | Visually hidden `h1`; hero slides use `h2`; services overview is the band in [004 services-carousel](../../004-home-services-carousel/contracts/services-carousel.md); featured projects are the showcase in [005 projects-showcase](../../005-home-projects-showcase/contracts/projects-showcase.md); the clients section (four commitments and logo grid) is [006 clients-section](../../006-home-clients-approach/contracts/clients-section.md); testimonials follow it ([007 testimonials-section](../../007-home-testimonials/contracts/testimonials-section.md)) |
 | `/about` | S | company_info | `#standards` anchor on HSE & Quality section (US4-2) |
 | `/services` | S | services (by `sort_order`) | |
 | `/services/{slug}` | S | services + projects via project_categories | `slug` ∈ the seven in [004 service-catalogue](../../004-home-services-carousel/contracts/service-catalogue.md); `/services/solar-energy-systems` 308 → `/services/renewable-energy` |

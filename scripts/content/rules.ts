@@ -56,6 +56,31 @@ export function checkRules(b: ContentBundle, opts: RuleOptions = {}): { errors: 
   }
 
   const clientSlugs = new Set(b.clients.map((c) => c.slug));
+  // Spec 007 testimonials (data-model.md Testimonial.sample, Testimonial.approvedBy,
+  // Testimonial.approvedAt, Testimonial.client, Testimonial.photo, Testimonial.photoApproved,
+  // Testimonial.personName): real ones need a written approval and an approved client name;
+  // samples are generic, unapproved and block launch.
+  dupes(b.testimonials, "content/testimonials.yaml");
+  for (const tm of b.testimonials) {
+    const file = "content/testimonials.yaml";
+    const id = `testimonial "${tm.slug}"`;
+    if (tm.sample) {
+      const bad = [tm.client && "a client", tm.photo && "a photo", tm.approvedBy && "approvedBy", tm.approvedAt && "approvedAt"].filter(Boolean);
+      if (bad.length) errors.push({ file, message: `sample ${id} must not have ${bad.join(", ")}` });
+      if (!/^Sample\b/.test(tm.personName)) errors.push({ file, message: `sample ${id} personName must start with "Sample"` });
+      launch({ file, message: `sample ${id} must be replaced before launch (spec 007 research.md R5)` });
+    } else if (!tm.approvedBy || !tm.approvedAt) {
+      errors.push({ file, message: `${id} needs approvedBy and approvedAt (the client's written approval)` });
+    }
+    if (tm.client) {
+      const c = b.clients.find((x) => x.slug === tm.client);
+      if (!c) errors.push({ file, message: `${id}: unknown client "${tm.client}" (not in clients.yaml)` });
+      else if (!c.nameApproved) errors.push({ file, message: `${id}: client "${tm.client}" name is not approved for display` });
+    }
+    if (tm.photoApproved && !tm.photo) errors.push({ file, message: `${id}: photoApproved requires photo` });
+    needMedia(tm.photo, file, `${id} photo`);
+  }
+
   for (const c of b.clients) needMedia(c.logo, "content/clients.yaml", `logo for ${c.slug}`);
 
   let featured = 0;

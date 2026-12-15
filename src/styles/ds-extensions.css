@@ -809,3 +809,56 @@ main:focus { outline: none; }
   .logo-grid .fill-3 { display: none; }
   .logo-grid .fill-5 { display: block; }
 }
+
+/* ---------- Home testimonials (spec 007, contracts/testimonials-section.md) ----------
+ * Design-system tg-quote / tg-stars / tg-avatar / tg-notch cards in the scroll-snap carousel of
+ * P17 (shared CarouselEnhancer). Cards stretch to equal height; names sit on the bottom row next to
+ * the avatar notch. Proposal P25. */
+.testimonials > .tg-head { margin-bottom: var(--space-7); }
+.testimonials .tg-carousel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+.testimonials .tg-carousel__viewport { grid-column: 1 / -1; grid-row: 1; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--space-2); margin: calc(var(--space-2) * -1); scroll-padding-inline: var(--space-2); }
+.testimonials .tg-carousel__viewport::-webkit-scrollbar { display: none; }
+.testimonials .tg-carousel__viewport:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.testimonials .tg-carousel__track { --per: 1.15; align-items: stretch; transition: none; }
+.testimonials .carousel-btn { width: var(--disc-lg); height: var(--disc-lg); grid-row: 2; }
+.testimonials .carousel-btn[hidden] { display: none; }
+.testimonials .carousel-btn:disabled { opacity: 0.4; cursor: default; }
+.testimonials .carousel-btn--prev { justify-self: end; }
+.testimonials .carousel-btn--next { justify-self: start; }
+
+.testimonial { display: flex; min-width: 0; scroll-snap-align: start; }
+.testimonial .tg-quote { --notch-bg: var(--page); display: flex; flex-direction: column; width: 100%; margin: 0; }
+
+/* Clear the 48px quote mark (bundle.css .tg-quote__mark) on the top row. */
+.testimonial__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: var(--disc-sm); padding-right: calc(var(--disc-lg) + var(--space-3)); }
+.testimonial__sample { display: inline-flex; align-items: center; height: var(--disc-sm); padding: 0 var(--space-2); border: 1px solid var(--brand-text); border-radius: var(--radius-pill); color: var(--brand-text); font: 500 11px/1 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; }
+.testimonial .tg-quote__text { margin-inline: 0; }
+.testimonial .tg-quote__text p { margin: 0; }
+
+/* Clear the avatar notch (44px avatar + 10px notch padding) on the name row. */
+.testimonial .tg-quote__who { margin-top: auto; padding-right: calc(var(--disc-lg) + var(--space-2)); }
+
+/* Role on its own line under the name, so names align across cards whatever the role length. */
+.testimonial .tg-quote__who small { display: block; margin: var(--space-1) 0 0; }
+.testimonial .tg-avatar { overflow: hidden; }
+.testimonial .tg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* A single testimonial: one centred card, no buttons. */
+.testimonials[data-count="1"] .tg-carousel__track { justify-content: center; }
+
+@media (min-width: 768px) {
+  .testimonials .tg-carousel { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .testimonials .tg-carousel__viewport { grid-column: 2; }
+  .testimonials .carousel-btn { grid-row: 1; }
+  .testimonials .carousel-btn--prev { grid-column: 1; }
+  .testimonials .carousel-btn--next { grid-column: 3; }
+  .testimonials .tg-carousel__track { --per: 2; }
+}
+
+@media (min-width: 1024px) {
+  .testimonials .tg-carousel__track { --per: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonials .tg-carousel__viewport { scroll-behavior: auto; }
+}

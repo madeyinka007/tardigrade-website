@@ -3,8 +3,10 @@ import { ClientsSection } from "@/components/home/ClientsSection";
 import { IntroSplit } from "@/components/home/HomeSections";
 import { ProjectsShowcase } from "@/components/home/ProjectsShowcase";
 import { ServicesCarousel } from "@/components/home/ServicesCarousel";
+import { Testimonials } from "@/components/home/Testimonials";
 import { CtaBand } from "@/components/shared/CtaBand";
 import { getHome } from "@/db/queries/home";
+import { listTestimonials } from "@/db/queries/testimonials";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { POSITIONING, SITE_NAME } from "@/lib/site";
 
@@ -18,6 +20,7 @@ export const metadata = buildMetadata({
 
 export default async function HomePage() {
   const { settings, slides, services, projects, featuredFilters, clients } = await getHome();
+  const testimonials = await listTestimonials();
   return (
     <>
       <h1 className="visually-hidden">
@@ -31,6 +34,7 @@ export default async function HomePage() {
       />
       <ProjectsShowcase projects={projects} filters={featuredFilters} />
       <ClientsSection commitments={settings.commitments} clients={clients} />
+      <Testimonials items={testimonials} />
       <CtaBand heading={settings.finalCtaHeading} body={settings.finalCtaBody} cta={{ label: "Discuss Your Project", href: "/contact" }} id="final-cta" />
     </>
   );

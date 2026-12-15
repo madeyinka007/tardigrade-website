@@ -67,3 +67,13 @@ for (const w of [1280, 360]) {
     expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });
 }
+
+for (const w of [1280, 360]) {
+  test(`home testimonials at ${w}px: no serious issues (spec 007)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    await page.locator("#testimonials").scrollIntoViewIfNeeded();
+    const results = await new AxeBuilder({ page }).include(".testimonials").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  });
+}
