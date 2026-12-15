@@ -5,37 +5,49 @@ import { formatDate } from "@/lib/site";
 import { Disc, Icon } from "../shared/Icon";
 import { Media } from "../shared/Media";
 
-function Meta({ a }: { a: Card }) {
+type Variant = "listing" | "home";
+
+/** Listing: date and reading time. Home (spec 008): date and, when recorded, "By {author}". */
+function Meta({ a, variant = "listing" }: { a: Card; variant?: Variant }) {
   return (
     <div className="tg-meta">
       <span>
         <Icon name="calendar" />
         <time dateTime={a.publishedAt.toISOString()}>{formatDate(a.publishedAt)}</time>
       </span>
-      <span>
-        <Icon name="clock" />
-        {a.readingTime} min read
-      </span>
+      {variant === "home" ? (
+        a.authorName && (
+          <span>
+            <Icon name="user" />
+            By {a.authorName}
+          </span>
+        )
+      ) : (
+        <span>
+          <Icon name="clock" />
+          {a.readingTime} min read
+        </span>
+      )}
     </div>
   );
 }
 
-export function ArticleCard({ a, headingLevel = 3 }: { a: Card; headingLevel?: 2 | 3 }) {
+export function ArticleCard({ a, headingLevel = 3, variant = "listing" }: { a: Card; headingLevel?: 2 | 3; variant?: Variant }) {
   const H = `h${headingLevel}` as "h2" | "h3";
   return (
-    <article className="tg-post article-card">
+    <article className={`tg-post article-card${variant === "home" ? " article-card--home" : ""}`}>
       <div className="tg-media-wrap">
         <Media image={a.image} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" light={!a.image} />
         <span className="tg-notch tg-notch--label">{a.category.title}</span>
       </div>
       <div className="tg-post__body">
-        <Meta a={a} />
+        <Meta a={a} variant={variant} />
         <H className="tg-post__title">
           <Link className="card-link" href={`/blog/${a.slug}` as Route}>
             {a.title}
           </Link>
         </H>
-        <p className="small muted">{a.excerpt}</p>
+        {variant === "listing" && <p className="small muted">{a.excerpt}</p>}
         <span className="tg-more" aria-hidden="true">
           Read More <Disc variant="tg-disc--sm" />
         </span>

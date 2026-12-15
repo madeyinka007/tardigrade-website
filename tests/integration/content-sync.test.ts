@@ -237,3 +237,43 @@ describe("testimonials (spec 007)", () => {
     expect(await listTestimonials()).toEqual([]);
   });
 });
+
+// Spec 008 (data-model.md Article): latestArticles() against the test DB, with the article fixtures.
+describe("latest articles (spec 008)", () => {
+  let latestArticles: typeof import("../../src/db/queries/articles").latestArticles;
+  const roots = ["content", "content/fixtures/base", "content/fixtures/articles"];
+  beforeAll(async () => {
+    await sync(load(roots));
+    if (!process.env.DATABASE_URL_READER!.includes("_test_sync")) process.env.DATABASE_URL_READER = testUrl("READER", "sync");
+    ({ latestArticles } = await import("../../src/db/queries/articles"));
+  });
+  afterAll(async () => sync());
+
+  const newest = async () =>
+    (await pool.query("SELECT slug FROM articles WHERE status = 'published' AND published_at <= now() ORDER BY published_at DESC, id DESC LIMIT 3")).rows.map((r) => r.slug);
+
+  it("returns the three newest published articles, newest first, never drafts", async () => {
+    const list = await latestArticles();
+    expect(list.map((x) => x.slug)).toEqual(await newest());
+    expect(list).toHaveLength(3);
+    const drafts = (await pool.query("SELECT slug FROM articles WHERE status <> 'published'")).rows.map((r) => r.slug);
+    for (const d of drafts) expect(list.map((x) => x.slug)).not.toContain(d);
+  });
+
+  it("maps a missing author to undefined", async () => {
+    const [first] = await newest();
+    const before = (await pool.query("SELECT author_name FROM articles WHERE slug = $1", [first])).rows[0].author_name;
+    await pool.query("UPDATE articles SET author_name = NULL WHERE slug = $1", [first]);
+    try {
+      // latestArticles is wrapped in React cache(); outside a request each call runs the query again.
+      expect((await latestArticles()).find((x) => x.slug === first)!.authorName).toBeUndefined();
+    } finally {
+      await pool.query("UPDATE articles SET author_name = $2 WHERE slug = $1", [first, before]);
+    }
+  });
+
+  it("returns an empty list when no article is published", async () => {
+    await pool.query("UPDATE articles SET status = 'draft'");
+    expect(await latestArticles()).toEqual([]);
+  });
+});

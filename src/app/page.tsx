@@ -1,10 +1,12 @@
 import { HeroSlider } from "@/components/home/HeroSlider";
+import { LatestArticles } from "@/components/home/LatestArticles";
 import { ClientsSection } from "@/components/home/ClientsSection";
 import { IntroSplit } from "@/components/home/HomeSections";
 import { ProjectsShowcase } from "@/components/home/ProjectsShowcase";
 import { ServicesCarousel } from "@/components/home/ServicesCarousel";
 import { Testimonials } from "@/components/home/Testimonials";
 import { CtaBand } from "@/components/shared/CtaBand";
+import { latestArticles } from "@/db/queries/articles";
 import { getHome } from "@/db/queries/home";
 import { listTestimonials } from "@/db/queries/testimonials";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -21,6 +23,7 @@ export const metadata = buildMetadata({
 export default async function HomePage() {
   const { settings, slides, services, projects, featuredFilters, clients } = await getHome();
   const testimonials = await listTestimonials();
+  const articles = await latestArticles();
   return (
     <>
       <h1 className="visually-hidden">
@@ -35,6 +38,7 @@ export default async function HomePage() {
       <ProjectsShowcase projects={projects} filters={featuredFilters} />
       <ClientsSection commitments={settings.commitments} clients={clients} />
       <Testimonials items={testimonials} />
+      <LatestArticles articles={articles} />
       <CtaBand heading={settings.finalCtaHeading} body={settings.finalCtaBody} cta={{ label: "Discuss Your Project", href: "/contact" }} id="final-cta" />
     </>
   );

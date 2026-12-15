@@ -353,6 +353,18 @@ five-star rating and, for a photo, separate consent. Until real testimonials are
 clearly marked sample testimonials are shown before launch, each tagged "Sample"; they cannot reach
 the launched site. Collect real ones with `docs/testimonial-request-email.md`.
 
+### Section 6b: Latest Articles (spec 008)
+
+**Layout:** below Testimonials, on the light page background: the label "Latest Articles" in an
+outlined pill and the centred heading "Read Our Latest News", then up to three article cards
+(three per row on desktop, two on tablets, one on phones): photo with the category in a notch,
+date and "By {author}", the title and "Read More" with an arrow that turns the brand colour when
+the card is pointed at or focused. The whole card opens the article.
+
+**Rules:** the three most recently published blog articles, newest first. Only articles the
+company has approved and published appear; the section is hidden until the first article is
+published (the three drafted articles await approval).
+
 ### Section 7: Quality, Health and Safety
 
 **Removed from the home page at the owner's request (2026-12-14).** The wording below is kept in

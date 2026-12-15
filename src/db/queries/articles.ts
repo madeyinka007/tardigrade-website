@@ -46,6 +46,15 @@ export const featuredArticle = cache(async () => {
   return row ? toCard(row) : undefined;
 });
 
+/**
+ * The newest published articles for the home page (spec 008 research.md R2): ordered by
+ * data-model.md Article.publishedAt desc, then id; the featured article is not excluded.
+ */
+export const latestArticles = cache(async (limit = 3) => {
+  const rows = await base().orderBy(desc(a.publishedAt), desc(a.id)).limit(limit);
+  return Promise.all(rows.map(toCard));
+});
+
 export const listArticles = cache(async (page: number, categorySlug?: string) => {
   const featured = categorySlug ? undefined : await featuredArticle();
   const conds = [
