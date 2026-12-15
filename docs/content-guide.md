@@ -26,6 +26,7 @@ Rules: constitution Principle I (verified content only) and contracts/content-re
 | `content/articles/<slug>.md` | Blog articles. |
 | `content/pages/privacy-policy.md` | Privacy Policy. |
 | `content/clients.yaml` | Client names and logos with approval flags. |
+| `content/testimonials.yaml` | Home testimonials (spec 007): `quote` (≤ 40 words, ≤ 200 characters), `personName`, `personRole` (≤ 6 words), optional `client` (a client with an approved name), optional `photo` with `photoApproved`, `rating` (must be 5), and either `approvedBy` + `approvedAt` (the client's written approval) or `sample: true`. File order is display order. |
 | `content/media.yaml` + `content/media/` | Photographs (Git LFS) with alt text and source. |
 
 ## Wording awaiting sign-off
@@ -75,6 +76,15 @@ Leave a section out rather than filling it with general text.
    `- { key: projects/chiller-01.jpg, alt: "Technician commissioning a water-cooled chiller", source: company_profile }`
 3. Alt text describes what the photo shows. Use `decorative: true` only for purely decorative images.
 4. Only engineering photography (no residential construction or generic office stock).
+
+## Testimonials
+
+Only publish a client's words with their written permission. Send
+[`docs/testimonial-request-email.md`](testimonial-request-email.md), keep the reply, and record
+`approvedBy` (their name and role) and `approvedAt` (date). Replace one sample entry at a time:
+remove `sample: true`, put in the real quote, name and role, and add the approval fields. A photo
+needs `photoApproved: true` and its own consent; without it the card shows initials. Samples are
+allowed only before launch: `pnpm content:validate --strict` fails while any remain.
 
 ## Client names and logos
 

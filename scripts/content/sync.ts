@@ -76,6 +76,17 @@ export async function syncBundle(db: Db, b: ContentBundle, media: PreparedMedia[
     }
     const clientRows = await tx.select({ id: t.clients.id, slug: t.clients.slug }).from(t.clients);
 
+    // ---- testimonials (spec 007; file order is display order)
+    for (const [i, tm] of b.testimonials.entries()) {
+      const v = {
+        slug: tm.slug, quote: tm.quote, personName: tm.personName, personRole: tm.personRole,
+        clientId: tm.client ? clientRows.find((r) => r.slug === tm.client)!.id : null, photoMediaId: mediaId(tm.photo),
+        photoApproved: tm.photoApproved, rating: tm.rating, sample: tm.sample, approvedBy: tm.approvedBy ?? null,
+        approvedAt: tm.approvedAt ?? null, sortOrder: i + 1, updatedAt: now,
+      };
+      await tx.insert(t.testimonials).values(v).onConflictDoUpdate({ target: t.testimonials.slug, set: v });
+    }
+
     // ---- projects (+ categories, gallery)
     for (const p of b.projects) {
       const v = {
@@ -126,6 +137,8 @@ export async function syncBundle(db: Db, b: ContentBundle, media: PreparedMedia[
       counts[table] = { upserted: counts[table]?.upserted ?? 0, deleted: n };
     };
     const keep = <T>(xs: T[]) => (xs.length ? xs : (["\u0000"] as unknown as T[]));
+    // Testimonials first: they reference clients and media (spec 007 tasks.md T005).
+    await del("testimonials", () => tx.delete(t.testimonials).where(notInArray(t.testimonials.slug, keep(b.testimonials.map((x) => x.slug)))).returning({ id: t.testimonials.id }));
     await del("articles", () => tx.delete(t.articles).where(notInArray(t.articles.slug, keep(b.articles.map((a) => a.slug)))).returning({ id: t.articles.id }));
     await del("projects", () => tx.delete(t.projects).where(notInArray(t.projects.slug, keep(b.projects.map((p) => p.slug)))).returning({ id: t.projects.id }));
     await del("pages", () => tx.delete(t.pages).where(notInArray(t.pages.slug, keep(b.pages.map((p) => p.slug)))).returning({ id: t.pages.id }));
@@ -138,6 +151,7 @@ export async function syncBundle(db: Db, b: ContentBundle, media: PreparedMedia[
     note("articles", b.articles.length, counts.articles?.deleted ?? 0);
     note("pages", b.pages.length, counts.pages?.deleted ?? 0);
     note("clients", b.clients.length, counts.clients?.deleted ?? 0);
+    note("testimonials", b.testimonials.length, counts.testimonials?.deleted ?? 0);
     note("media", media.length, counts.media?.deleted ?? 0);
     void inArray;
   });

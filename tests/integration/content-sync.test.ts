@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
-import type { Pool } from "pg";
+import { Client, type Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadContent } from "../../scripts/content/load";
+import { checkRules } from "../../scripts/content/rules";
 import { prepareMedia } from "../../scripts/content/media";
 import { syncBundle } from "../../scripts/content/sync";
 import { projects, services } from "../../src/db/schema";
@@ -157,5 +158,82 @@ describe("home clients section data (spec 006)", () => {
     const { clients, settings } = await getHome();
     expect(clients).toEqual([]);
     expect(settings.commitments).toHaveLength(4);
+  });
+});
+
+// Spec 007 (data-model.md Testimonial): sync, DB CHECKs, reader grant and listTestimonials().
+describe("testimonials (spec 007)", () => {
+  let listTestimonials: typeof import("../../src/db/queries/testimonials").listTestimonials;
+  beforeAll(async () => {
+    await sync();
+    // The spec 006 block above may already have pointed the reader at the test DB.
+    if (!process.env.DATABASE_URL_READER!.includes("_test_sync")) process.env.DATABASE_URL_READER = testUrl("READER", "sync");
+    ({ listTestimonials } = await import("../../src/db/queries/testimonials"));
+  });
+  afterAll(async () => {
+    delete process.env.LAUNCHED;
+    await pool.query("UPDATE clients SET name_approved = true WHERE slug = 'fixture-approved-client'");
+    await sync();
+  });
+
+  it("syncs in file order and deletes removed entries", async () => {
+    const slugs = async () => (await pool.query("SELECT slug FROM testimonials ORDER BY sort_order")).rows.map((r) => r.slug);
+    const all = await slugs();
+    expect(all).toHaveLength(6);
+    expect(all.at(-1)).toBe("fixture-approved-testimonial");
+    const b = load();
+    b.testimonials = b.testimonials.filter((x) => x.slug !== "sample-buyer" && x.slug !== "sample-procurement-officer");
+    await sync(b);
+    expect(await slugs()).toHaveLength(5);
+    await sync();
+  });
+
+  it.each([
+    ["rating <> 5", "UPDATE testimonials SET rating = 4 WHERE slug = 'fixture-approved-testimonial'"],
+    ["a non-sample without approved_by", "UPDATE testimonials SET approved_by = NULL WHERE slug = 'fixture-approved-testimonial'"],
+    ["a sample with a client", "UPDATE testimonials SET client_id = (SELECT id FROM clients LIMIT 1) WHERE slug = 'sample-facility-manager'"],
+    ["a sample with approved_by", "UPDATE testimonials SET approved_by = 'x', approved_at = '2026-12-01' WHERE slug = 'sample-facility-manager'"],
+  ])("the database rejects %s", async (_n, q) => {
+    await expect(pool.query(q)).rejects.toThrow(/check constraint/);
+  });
+
+  it("removing a referenced client is rejected by content:validate (database unchanged)", () => {
+    const { bundle } = loadContent(["content", "content/fixtures/base"]);
+    bundle.clients = bundle.clients.filter((c) => c.slug !== "fixture-approved-client");
+    expect(checkRules(bundle).errors.map((e) => e.message).join("\n")).toMatch(/unknown client "fixture-approved-client"/);
+  });
+
+  it("tg_reader can read testimonials", async () => {
+    // DATABASE_URL_READER already points at this test DB (set in beforeAll), as tg_reader.
+    const reader = new Client({ connectionString: process.env.DATABASE_URL_READER });
+    await reader.connect();
+    try {
+      expect((await reader.query("SELECT current_user AS u")).rows[0].u).toMatch(/reader/);
+      expect((await reader.query("SELECT count(*)::int AS n FROM testimonials")).rows[0].n).toBe(6);
+    } finally {
+      await reader.end();
+    }
+  });
+
+  it("maps organisation, photo and initials; drops the organisation when the name is not approved", async () => {
+    let list = await listTestimonials();
+    const real = list.find((x) => x.slug === "fixture-approved-testimonial")!;
+    expect(real).toMatchObject({ organisation: "Fixture Approved Client", initials: "FP", sample: false });
+    expect(real.photo?.key).toBe("fixture-portrait.png");
+    expect(list.find((x) => x.slug === "sample-facility-manager")).toMatchObject({ initials: "SC", sample: true, organisation: undefined, photo: undefined });
+    await pool.query("UPDATE clients SET name_approved = false, logo_approved = false WHERE slug = 'fixture-approved-client'");
+    list = await listTestimonials();
+    expect(list.find((x) => x.slug === "fixture-approved-testimonial")!.organisation).toBeUndefined();
+  });
+
+  it("drops samples when LAUNCHED=true", async () => {
+    process.env.LAUNCHED = "true";
+    expect((await listTestimonials()).map((x) => x.slug)).toEqual(["fixture-approved-testimonial"]);
+    delete process.env.LAUNCHED;
+  });
+
+  it("returns an empty list when there are no testimonials", async () => {
+    await pool.query("DELETE FROM testimonials");
+    expect(await listTestimonials()).toEqual([]);
   });
 });

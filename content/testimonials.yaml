@@ -1,0 +1,34 @@
+# Spec 007: home testimonials. Every entry below is a SAMPLE (sample: true), shown only before
+# launch with a visible "Sample" tag; content:validate --strict fails while any remain. Replace each
+# with a real testimonial collected with docs/testimonial-request-email.md: set sample to false (or
+# remove it), and add approvedBy and approvedAt from the client's written approval. Rating must be 5.
+- slug: sample-facility-manager
+  sample: true
+  quote: "The team planned the installation around our working hours and kept us informed at every stage. The handover was organised and the documentation was clear."
+  personName: Sample Client
+  personRole: Facility Manager
+  rating: 5
+- slug: sample-operations-director
+  sample: true
+  quote: "Their engineers diagnosed the fault quickly and explained the options in plain terms. The repair was completed on schedule with minimal disruption to our operations."
+  personName: Sample Reviewer
+  personRole: Operations Director
+  rating: 5
+- slug: sample-property-manager
+  sample: true
+  quote: "We appreciated the attention to safety on site and the tidy, well-labelled installation. The maintenance visits since then have been punctual and thorough."
+  personName: Sample Contact
+  personRole: Property Manager
+  rating: 5
+- slug: sample-maintenance-lead
+  sample: true
+  quote: "Professional from the first site survey to commissioning. They answered our technical questions clearly and the system has run reliably since handover."
+  personName: Sample Engineer
+  personRole: Maintenance Lead
+  rating: 5
+- slug: sample-procurement-officer
+  sample: true
+  quote: "Clear quotation, no surprises on cost and a responsive team throughout the project. We would work with them again on our next upgrade."
+  personName: Sample Buyer
+  personRole: Procurement Officer
+  rating: 5

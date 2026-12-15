@@ -6,4 +6,5 @@ export * from "./projects";
 export * from "./articles";
 export * from "./enquiries";
 export * from "./releases";
+export * from "./testimonials";
 export type * from "./types";

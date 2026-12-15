@@ -1,0 +1,12 @@
+# Spec 007 test fixture only (never synced without --fixtures): one approved, non-sample testimonial
+# with a fixture client and photo, so the real-testimonial path is rendered and tested.
+- slug: fixture-approved-testimonial
+  quote: "Fixture quotation used by the automated tests. It stands in for a real client's approved words."
+  personName: Fixture Person
+  personRole: Test Manager
+  client: fixture-approved-client
+  photo: fixture-portrait.png
+  photoApproved: true
+  rating: 5
+  approvedBy: Test fixture only
+  approvedAt: "2026-12-15"

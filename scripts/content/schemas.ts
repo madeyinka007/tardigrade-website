@@ -109,6 +109,27 @@ export const serviceSchema = z
   })
   .strict();
 
+// Spec 007 data-model.md Testimonial.slug, Testimonial.quote, Testimonial.personName,
+// Testimonial.personRole, Testimonial.rating, Testimonial.sample. Cross-file and sample/approval
+// rules live in rules.ts. The quote fits five lines on a desktop card (research.md R3).
+export const testimonialListSchema = z.array(
+  z
+    .object({
+      slug,
+      quote: maxWords("quote", 40).refine((q) => q.length <= 200, { message: "quote must be at most 200 characters" }),
+      personName: text,
+      personRole: maxWords("personRole", 6),
+      client: slug.optional(),
+      photo: text.optional(),
+      photoApproved: z.boolean().default(false),
+      rating: z.literal(5, { message: "rating must be 5 (spec 007 FR-005)" }),
+      sample: z.boolean().default(false),
+      approvedBy: text.optional(),
+      approvedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "approvedAt must be a date (YYYY-MM-DD)").optional(),
+    })
+    .strict(),
+);
+
 export const clientListSchema = z.array(
   z
     .object({
@@ -192,3 +213,4 @@ export type ArticleFile = z.infer<typeof articleSchema>;
 export type PageFile = z.infer<typeof pageSchema>;
 export type MediaEntry = z.infer<typeof mediaListSchema>[number];
 export type ClientEntry = z.infer<typeof clientListSchema>[number];
+export type TestimonialEntry = z.infer<typeof testimonialListSchema>[number];

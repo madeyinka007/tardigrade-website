@@ -7,9 +7,9 @@ import YAML from "yaml";
 import type { z } from "zod";
 import {
   articleSchema, categoryListSchema, clientListSchema, companySchema, homeSchema, mediaListSchema,
-  pageSchema, projectSchema, serviceSchema,
+  pageSchema, projectSchema, serviceSchema, testimonialListSchema,
   type ArticleFile, type ClientEntry, type CompanyFile, type HomeFile, type MediaEntry, type PageFile,
-  type ProjectFile, type ServiceFile,
+  type ProjectFile, type ServiceFile, type TestimonialEntry,
 } from "./schemas";
 
 export type Problem = { file: string; message: string };
@@ -23,6 +23,7 @@ export type ContentBundle = {
   articleCategories: { title: string; slug: string }[];
   services: WithBody<ServiceFile>[];
   clients: ClientEntry[];
+  testimonials: TestimonialEntry[];
   projects: ProjectWithSections[];
   articles: WithBody<ArticleFile>[];
   pages: WithBody<PageFile>[];
@@ -65,7 +66,7 @@ function datesToIso(v: unknown): unknown {
 export function loadContent(roots: string[]): { bundle: ContentBundle; problems: Problem[] } {
   const problems: Problem[] = [];
   const bundle: ContentBundle = {
-    serviceCategories: [], articleCategories: [], services: [], clients: [], projects: [], articles: [], pages: [], media: [],
+    serviceCategories: [], articleCategories: [], services: [], clients: [], testimonials: [], projects: [], articles: [], pages: [], media: [],
     mediaRoots: roots.map((r) => path.join(r, "media")),
   };
 
@@ -122,6 +123,8 @@ export function loadContent(roots: string[]): { bundle: ContentBundle; problems:
     if (existsSync(f("article-categories.yaml")))
       (parse(categoryListSchema, readYaml(f("article-categories.yaml")), f("article-categories.yaml")) ?? []).forEach((c) => upsert(bundle.articleCategories, c));
     if (existsSync(f("clients.yaml"))) (parse(clientListSchema, readYaml(f("clients.yaml")) ?? [], f("clients.yaml")) ?? []).forEach((c) => upsert(bundle.clients, c));
+    if (existsSync(f("testimonials.yaml")))
+      (parse(testimonialListSchema, readYaml(f("testimonials.yaml")) ?? [], f("testimonials.yaml")) ?? []).forEach((t) => upsert(bundle.testimonials, t));
     if (existsSync(f("media.yaml"))) (parse(mediaListSchema, readYaml(f("media.yaml")) ?? [], f("media.yaml")) ?? []).forEach((m) => upsert(bundle.media as never[], m as never));
     markdownDir(root, "services", serviceSchema, (d, slug, body, file) => upsert(bundle.services, { ...d, slug, body, file }));
     markdownDir(root, "projects", projectSchema, (d, slug, body, file) => {

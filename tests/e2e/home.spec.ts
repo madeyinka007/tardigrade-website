@@ -49,6 +49,7 @@ test.describe("home (US1, FR-007)", () => {
       "Comprehensive Engineering Solutions",
       "Engineering Excellence in Every Project.",
       "Trusted Across Different Industries",
+      "What Our Clients Say",
       "Have an Engineering Project in Mind?",
     ];
     const idx = order.map((h) => headings.indexOf(h));
@@ -755,5 +756,148 @@ test.describe("home clients logo grid (spec 006 US2)", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Spec 007: home testimonials (contracts/testimonials-section.md)
+const tSec = (page: Page) => page.locator("section#testimonials");
+const tCards = (page: Page) => tSec(page).locator("li.testimonial");
+const tVisible = (page: Page) =>
+  tCards(page).evaluateAll((els) => {
+    const vp = els[0]!.closest(".tg-carousel__viewport")!.getBoundingClientRect();
+    return els.filter((e) => { const r = e.getBoundingClientRect(); return r.left >= vp.left - 1 && r.right <= vp.right + 1; }).length;
+  });
+
+test.describe("home testimonials (spec 007 US1)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("below the clients section, above the closing CTA; pill, heading, quote cards", async ({ page }) => {
+    await page.goto("/");
+    const sec = tSec(page);
+    await expect(sec).toHaveAttribute("aria-labelledby", "testimonials-title");
+    await expect(sec.locator("#testimonials-title")).toHaveText("What Our Clients Say");
+    await expect(sec.locator(".tg-pretitle")).toHaveText(/Testimonials/i);
+    const order = await page.evaluate(() => {
+      const ids = ["clients-section", "testimonials", "final-cta-title"].map((id) => document.getElementById(id)!);
+      return ids.every((e, i) => i === 0 || (ids[i - 1]!.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+    });
+    expect(order).toBe(true);
+    expect(await tCards(page).count()).toBeGreaterThanOrEqual(5);
+    const first = tCards(page).first();
+    await expect(first.locator("figure blockquote")).not.toBeEmpty();
+    await expect(first.locator("figcaption")).toContainText("/");
+    await expect(first.locator(".tg-stars .tg-i--star")).toHaveCount(5);
+    await expect(first.locator(".tg-stars")).toHaveAttribute("aria-hidden", "true");
+    await expect(first.locator(".visually-hidden")).toHaveText("Rated 5 out of 5");
+    await expect(first.locator(".tg-quote__mark")).toHaveCount(1);
+    await expect(first.locator(".tg-notch .tg-avatar")).toHaveCount(1);
+  });
+
+  test("desktop: three equal cards, names aligned, Next steps one card and disables at the end", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await tSec(page).scrollIntoViewIfNeeded();
+    expect(await tVisible(page)).toBe(3);
+    const m = await tCards(page).evaluateAll((els) => els.map((e) => ({ h: Math.round(e.querySelector("figure")!.getBoundingClientRect().height), y: Math.round(e.querySelector("figcaption")!.getBoundingClientRect().top) })));
+    expect(new Set(m.map((x) => x.h)).size).toBe(1);
+    expect(new Set(m.map((x) => x.y)).size).toBe(1);
+    const prev = tSec(page).getByRole("button", { name: "Previous testimonials" });
+    const next = tSec(page).getByRole("button", { name: "Next testimonials" });
+    await expect(prev).toBeDisabled();
+    const n = await tCards(page).count();
+    for (let i = 0; i < n - 3; i++) {
+      await expect(next).toBeEnabled();
+      await next.click();
+      await page.waitForTimeout(450);
+    }
+    await expect(next).toBeDisabled();
+    await expect(prev).toBeEnabled();
+    await expect(tCards(page).last()).toBeInViewport({ ratio: 1 });
+  });
+
+  test("tablet two cards; phone one card plus the edge of the next, buttons below the row", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/");
+    await tSec(page).scrollIntoViewIfNeeded();
+    expect(await tVisible(page)).toBe(2);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.waitForTimeout(200);
+    expect(await tVisible(page)).toBe(1);
+    const below = await tSec(page).evaluate((s) => {
+      const vp = s.querySelector(".tg-carousel__viewport")!.getBoundingClientRect();
+      const b = s.querySelector("[data-next]")!.getBoundingClientRect();
+      return b.top >= vp.bottom - 1;
+    });
+    expect(below).toBe(true);
+  });
+
+  for (const w of [320, 1920]) {
+    test(`no page overflow at ${w}px`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    });
+  }
+
+  test("reduced motion: Next moves the row immediately", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const vp = tSec(page).locator(".tg-carousel__viewport");
+    await tSec(page).getByRole("button", { name: "Next testimonials" }).click();
+    expect(await vp.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+    await ctx.close();
+  });
+});
+
+test("testimonials without JavaScript: buttons hidden, row focusable and scrollable (spec 007)", async ({ page }, info) => {
+  test.skip(info.project.name !== "no-js");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await expect(tSec(page).getByRole("button", { name: "Next testimonials" })).toBeHidden();
+  const vp = tSec(page).locator(".tg-carousel__viewport");
+  await expect(vp).toHaveAttribute("tabindex", "0");
+  await expect(vp).toHaveAttribute("aria-label", "Client testimonials");
+  expect(await vp.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+});
+
+test.describe("home testimonials: samples and approved testimonials (spec 007 US2)", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
+
+  test("samples carry data-sample, a visible Sample tag and initials; the approved card shows photo and organisation", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const samples = tCards(page).and(page.locator("[data-sample]"));
+    expect(await samples.count()).toBe(5);
+    for (let i = 0; i < 5; i++) {
+      await expect(samples.nth(i).locator(".testimonial__sample")).toHaveText("Sample");
+      await expect(samples.nth(i).locator(".tg-avatar")).toHaveText(/^[A-Z]{2}$/);
+    }
+    const real = tCards(page).filter({ hasText: "Fixture Person" });
+    await expect(real).not.toHaveAttribute("data-sample");
+    await expect(real.locator(".testimonial__sample")).toHaveCount(0);
+    await expect(real.locator(".tg-avatar img")).toHaveAttribute("alt", "Fixture Person");
+    await expect(real.locator("figcaption small")).toHaveText("/Test Manager, Fixture Approved Client");
+  });
+
+  test("a single testimonial is one centred card with no buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    // Reduce the rendered list to one card (the layout and enhancer react to data-count and scroll).
+    await tSec(page).evaluate((s) => {
+      s.querySelectorAll("li.testimonial").forEach((li, i) => i > 0 && li.remove());
+      s.setAttribute("data-count", "1");
+      s.querySelector(".tg-carousel__viewport")!.dispatchEvent(new Event("scroll"));
+    });
+    await page.waitForTimeout(100);
+    const c = await tSec(page).evaluate((s) => {
+      const vp = s.querySelector(".tg-carousel__viewport")!.getBoundingClientRect();
+      const card = s.querySelector("li.testimonial")!.getBoundingClientRect();
+      return { vp: vp.left + vp.width / 2, card: card.left + card.width / 2 };
+    });
+    expect(Math.abs(c.card - c.vp)).toBeLessThanOrEqual(1);
+    await expect(tSec(page).getByRole("button", { name: "Next testimonials" })).toBeHidden();
+    await expect(tSec(page).getByRole("button", { name: "Previous testimonials" })).toBeHidden();
   });
 });

@@ -34,6 +34,7 @@ Status as of 2026-12-14:
 | Item | Where | Status |
 |---|---|---|
 | `LAUNCHED` = `false` | Repository variable | ✅ Set (`true` at launch makes content validation strict in releases) |
+| `LAUNCHED` = `false` | App build/runtime environment (Amplify) | Set `true` at launch too: the home page then hides sample testimonials (spec 007) |
 | `NEON_PROJECT_ID` | Repository variable | ⏳ Needs the Neon project |
 | `AMPLIFY_APP_ID` | Repository variable | ⏳ Needs the Amplify app |
 | `MEDIA_BUCKET` | Repository variable | ⏳ Needs the S3 bucket |

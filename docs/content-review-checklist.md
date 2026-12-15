@@ -43,3 +43,13 @@ removed.
 
 - [ ] Descriptions of the four commitments (`commitments` in `content/home.yaml`, listed in `notes.md` Home Section 6).
 - [ ] Client names and logos for the logo grid (written approval per client; the grid stays hidden until at least one is approved).
+
+## Sample testimonials to replace (spec 007, 2026-12-15)
+
+`content/testimonials.yaml` holds five sample testimonials (`sample: true`), shown before launch with
+a "Sample" tag. `pnpm content:validate --strict` fails until every one is replaced by a real
+testimonial with written approval (collect them with
+[`docs/testimonial-request-email.md`](testimonial-request-email.md)).
+
+- [ ] Replace or remove all five samples (`sample-facility-manager`, `sample-operations-director`, `sample-property-manager`, `sample-maintenance-lead`, `sample-procurement-officer`).
+- [ ] At launch, set `LAUNCHED=true` in the app's build and runtime environment as well as the GitHub repository variable; otherwise the runtime safeguard that hides samples does nothing (the strict check still blocks them).
