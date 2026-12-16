@@ -509,17 +509,25 @@ Provide a comprehensive overview of the company's engineering capabilities.
 
 This page should allow visitors to understand the company's major service divisions and navigate to detailed descriptions of individual services.
 
+**Simplified at the owner's request (2026-12-15, spec 009):** the page now shows only the banner,
+the seven service cards and the Section 4 call to action. Section 1 (the "What we do" heading and
+its supporting copy), the Section 2 per-service sections and Section 3 (engineering approach) are no
+longer shown on this page; their wording is kept below for reference and the service detail pages
+carry each service's description, capabilities and process.
+
 ### Section 1: Services Introduction
 
 **Heading:** Engineering Services for Modern Infrastructure
 
-**Supporting copy:**
+**Supporting copy** (not shown on the page since spec 009):
 
 Tardigrade Integrated Technology delivers integrated engineering solutions across electrical, mechanical and HVAC systems, CCTV and surveillance, smart home automation, renewable energy, and maintenance and consultation.
 
 From system design and installation to maintenance and technical support, we provide practical solutions that meet the operational requirements of commercial buildings and industrial facilities.
 
 ### Section 2: Primary Service Categories
+
+*(Not shown on the Services page since spec 009; this content appears on each service detail page.)*
 
 Create seven clearly differentiated service categories, listed on the site in the order given under Business Positioning (Electrical, Mechanical, HVAC, CCTV & Surveillance, Smart Home Automations, Renewable Energy, Maintenance & Consultations). The site labels the HVAC service "HVAC".
 
@@ -641,6 +649,8 @@ Key capabilities (from Business Positioning, Why Choose Tardigrade and Our Engin
 New services show no FAQs until the company supplies them.
 
 ### Section 3: Our Engineering Approach
+
+*(Not shown on the Services page since spec 009; the process appears on each service detail page.)*
 
 **Heading:** From Technical Planning to Project Delivery
 

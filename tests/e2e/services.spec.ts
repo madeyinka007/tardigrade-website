@@ -8,12 +8,36 @@ const SLUGS = [
 ];
 
 test.describe("services (US2, FR-003, FR-010, FR-011, FR-033)", () => {
-  test("services overview shows the seven services in order, the five-step approach and a consultation CTA", async ({ page }) => {
+  // Spec 009 (contracts/services-page.md): banner, "What we do" heading with the seven cards, CTA.
+  test("services overview: banner, the seven cards (no label, heading or intro text), then the CTA only", async ({ page }) => {
     await page.goto("/services");
     const titles = (await page.locator("main .tg-service__title").allTextContents()).map((t) => t.trim());
     expect(titles).toEqual(["Electrical Engineering", "Mechanical Engineering", "HVAC", "CCTV & Surveillance", "Smart Home Automations", "Renewable Energy", "Maintenance & Consultations"]);
-    await expect(page.locator("main")).toContainText("Testing, Inspection and Commissioning");
-    await expect(page.getByRole("link", { name: /Request a Consultation/ })).toBeVisible();
+    const cardsSection = page.getByRole("region", { name: "Our services" });
+    await expect(cardsSection.locator(".tg-head, .tg-eyebrow")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("What we do");
+    await expect(page.getByRole("heading", { name: "Engineering Services for Modern Infrastructure" })).toHaveCount(0);
+    // Heading order: the banner h1, then the seven card titles as h2.
+    expect(await cardsSection.locator("h2").count()).toBe(7);
+    // main: hero, the cards section and the CTA band; nothing else.
+    expect(await page.locator("main > *").count()).toBe(3);
+    await expect(page.locator("main").getByRole("link", { name: /Learn More/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "From Technical Planning to Project Delivery" })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("Testing, Inspection and Commissioning");
+    const cards = page.locator("main .tg-service a.card-link");
+    for (const [i, slug] of SLUGS.entries()) await expect(cards.nth(i)).toHaveAttribute("href", `/services/${slug}`);
+    await expect(page.getByRole("link", { name: /Request a Consultation/ })).toHaveAttribute("href", "/contact");
+  });
+
+  test("services overview is under half its old height (chromium baseline 8,441px, now ~3,562px) and never overflows", async ({ page }, info) => {
+    test.skip(info.project.name !== "chromium", "baseline measured in chromium");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/services");
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(Math.floor(8441 * 0.45));
+    for (const w of [320, 768, 1920]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    }
   });
 
   for (const slug of SLUGS) {
