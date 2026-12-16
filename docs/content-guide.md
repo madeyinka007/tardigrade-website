@@ -20,7 +20,7 @@ Rules: constitution Principle I (verified content only) and contracts/content-re
 |---|---|
 | `content/company.yaml` | Name, description, address, phones, email, technical contact, vision, mission, values, HSE commitments. Phones and email appear everywhere from here only. |
 | `content/home.yaml` | Hero slides (exactly 3), introduction, five strengths (kept for reference, not shown), quality section, final CTA, and the four commitments of the "Our Clients" section (spec 006: `title` ≤ 3 words; `description` one sentence, ≤ 12 words and ≤ 72 characters; `icon` one of `quality`, `compliance`, `delivery`, `cost-saving`, each used once), with optional `commitmentsCopyStatus` |
-| `content/services/<slug>.md` | One file per service (exactly seven, spec 004). Front-matter: `order`, `icon`, `cardSummary` (home card: ≤ 12 words and ≤ 48 characters, one sentence), capabilities, FAQs, SEO, optional `copyStatus`. Body: full description. |
+| `content/services/<slug>.md` | One file per service (exactly seven, spec 004). Front-matter: `order`, `icon`, `cardSummary` (home card: ≤ 12 words and ≤ 48 characters, one sentence), capabilities, FAQs, SEO, optional `copyStatus`. Body: full description. Since spec 010 the page shows only the capabilities (and relevant projects); the body, `processSteps` and `faqs` are kept but not displayed. |
 | `content/service-categories.yaml` | Project filter categories, one per service. |
 | `content/projects/<slug>.md` | One file per project. Body sections `# Overview`, `# Scope`, `# Execution` (each optional). |
 | `content/articles/<slug>.md` | Blog articles. |

@@ -87,3 +87,13 @@ for (const w of [1280, 360]) {
     expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });
 }
+
+for (const w of [1280, 360]) {
+  test(`service page sidebar at ${w}px with a link focused: no serious issues (spec 010)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 1000 });
+    await page.goto("/services/hvac-solutions");
+    await page.locator(".service-aside .tg-side-item").nth(1).focus();
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  });
+}
