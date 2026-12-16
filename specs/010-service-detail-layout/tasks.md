@@ -85,7 +85,7 @@ capabilities. No data or schema change.
 - [X] T013 [P] Add proposal P27 (wrapping sidebar items with the `--side-item-h` token, sticky service aside, contact box in the sidebar) to `docs/design-system-proposals.md`; note in `docs/content-guide.md` that service `fullDescription`, `processSteps` and `faqs` are kept but not displayed; point "Service detail" in `specs/001-corporate-website/contracts/routes.md` to `specs/010-service-detail-layout/contracts/service-detail-page.md`
 - [X] T014 Run `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration`, rebuild, run on port 3100, `pnpm test:e2e`, `pnpm test:a11y`, `pnpm lhci` (service pages CLS ≤ 0.1, LCP ≤ 2.5 s, JS ≤ 175 KB). The known `/contact` Turnstile script-budget failure is out of scope: report it
 - [X] T015 Visual check of all seven pages at 360, 768, 1280 and 1920px (long sidebar names, contact box, sticky behaviour); save after screenshots `specs/010-service-detail-layout/screenshots/after-1280.png` and `after-360.png` next to the before ones (SC-002)
-- [ ] T016 When the user asks: commit, push and open a pull request to `main` with the before/after screenshots; mention that the `remove-service-why-choose` stash is superseded and can be dropped
+- [X] T016 When the user asks: commit, push and open a pull request to `main` with the before/after screenshots; mention that the `remove-service-why-choose` stash is superseded and can be dropped
 
 ---
 
