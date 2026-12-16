@@ -9,13 +9,16 @@ const SLUGS = [
 
 test.describe("services (US2, FR-003, FR-010, FR-011, FR-033)", () => {
   // Spec 009 (contracts/services-page.md): banner, "What we do" heading with the seven cards, CTA.
-  test("services overview: banner, the seven cards under the heading (no intro text), then the CTA only", async ({ page }) => {
+  test("services overview: banner, the seven cards (no label, heading or intro text), then the CTA only", async ({ page }) => {
     await page.goto("/services");
     const titles = (await page.locator("main .tg-service__title").allTextContents()).map((t) => t.trim());
     expect(titles).toEqual(["Electrical Engineering", "Mechanical Engineering", "HVAC", "CCTV & Surveillance", "Smart Home Automations", "Renewable Energy", "Maintenance & Consultations"]);
-    const intro = page.locator("section[aria-labelledby='intro-title']");
-    await expect(intro.locator("#intro-title")).toHaveText("Engineering Services for Modern Infrastructure");
-    await expect(intro.locator(".tg-head p, .tg-head__lead")).toHaveCount(0);
+    const cardsSection = page.getByRole("region", { name: "Our services" });
+    await expect(cardsSection.locator(".tg-head, .tg-eyebrow")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("What we do");
+    await expect(page.getByRole("heading", { name: "Engineering Services for Modern Infrastructure" })).toHaveCount(0);
+    // Heading order: the banner h1, then the seven card titles as h2.
+    expect(await cardsSection.locator("h2").count()).toBe(7);
     // main: hero, the cards section and the CTA band; nothing else.
     expect(await page.locator("main > *").count()).toBe(3);
     await expect(page.locator("main").getByRole("link", { name: /Learn More/ })).toHaveCount(0);

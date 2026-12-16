@@ -39,3 +39,7 @@ No NEEDS CLARIFICATION items remain. Decisions:
 - **After (T003)**: **3,562px** (58% shorter). The 70% target was an estimate; nothing that remains can
   be removed without dropping content the owner asked to keep, so SC-003 was corrected to "more than
   half as short" and the test guards at most 45% of the baseline (3,798px) against regrowth.
+- **Follow-up (2026-12-15)**: the owner asked to remove the "What we do" label and heading too. The
+  section is now labelled "Our services" for assistive technology (`aria-label`) and the card titles
+  are `h2` (ServiceCards `headingLevel={2}`) so headings go h1 → h2 without a gap. Height: **3,352px**
+  (60% shorter).

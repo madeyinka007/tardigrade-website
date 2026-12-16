@@ -510,8 +510,8 @@ Provide a comprehensive overview of the company's engineering capabilities.
 This page should allow visitors to understand the company's major service divisions and navigate to detailed descriptions of individual services.
 
 **Simplified at the owner's request (2026-12-15, spec 009):** the page now shows only the banner,
-the "What we do" heading with the seven service cards, and the Section 4 call to action. The Section
-1 supporting copy, the Section 2 per-service sections and Section 3 (engineering approach) are no
+the seven service cards and the Section 4 call to action. Section 1 (the "What we do" heading and
+its supporting copy), the Section 2 per-service sections and Section 3 (engineering approach) are no
 longer shown on this page; their wording is kept below for reference and the service detail pages
 carry each service's description, capabilities and process.
 

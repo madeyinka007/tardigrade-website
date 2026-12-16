@@ -6,8 +6,8 @@
 
 ## Summary
 
-Make `/services` a short overview: the banner, the "What we do" heading with the seven service cards
-(the two introductory paragraphs removed), and the closing call to action. Remove the seven
+Make `/services` a short overview: the banner, the seven service cards (the "What we do" label,
+heading and introductory paragraphs removed), and the closing call to action. Remove the seven
 per-service sections and the "Our engineering approach" section from this page; their content stays
 on the service detail pages. One page file changes, plus tests and the brief. Details:
 [research.md](research.md).
