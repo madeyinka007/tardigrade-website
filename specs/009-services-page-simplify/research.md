@@ -12,6 +12,8 @@ No NEEDS CLARIFICATION items remain. Decisions:
   `src/components/services/ServiceParts.tsx` stays unchanged.
 - **Alternatives considered**: Hiding sections with CSS (still in the HTML, still "busy" for screen
   readers and search engines).
+- **Superseded (2026-12-16)**: spec 010 removes the overview, process steps and FAQ from the service
+  detail pages, along with `ProcessSteps` and `DEFAULT_PROCESS`.
 
 ## R2. Data
 

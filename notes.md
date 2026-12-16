@@ -252,8 +252,8 @@ company sign-off**:
 
 ### Section 4: Why Choose Tardigrade
 
-**Removed from the home page at the owner's request (2026-12-14).** The five principles below are
-still shown on each service detail page ("Why Choose Tardigrade").
+**Removed from the website at the owner's request:** from the home page (2026-12-14) and from the
+service detail pages (spec 010, 2026-12-16). The five principles below are kept for reference only.
 
 **Heading:** A Dependable Engineering Partner
 
@@ -512,8 +512,8 @@ This page should allow visitors to understand the company's major service divisi
 **Simplified at the owner's request (2026-12-15, spec 009):** the page now shows only the banner,
 the seven service cards and the Section 4 call to action. Section 1 (the "What we do" heading and
 its supporting copy), the Section 2 per-service sections and Section 3 (engineering approach) are no
-longer shown on this page; their wording is kept below for reference and the service detail pages
-carry each service's description, capabilities and process.
+longer shown on this page; their wording is kept below for reference. Since spec 010 the service
+detail pages show each service's capabilities and relevant projects (not the description or process).
 
 ### Section 1: Services Introduction
 
@@ -527,7 +527,7 @@ From system design and installation to maintenance and technical support, we pro
 
 ### Section 2: Primary Service Categories
 
-*(Not shown on the Services page since spec 009; this content appears on each service detail page.)*
+*(Not shown on the Services page since spec 009; each service detail page shows its capabilities.)*
 
 Create seven clearly differentiated service categories, listed on the site in the order given under Business Positioning (Electrical, Mechanical, HVAC, CCTV & Surveillance, Smart Home Automations, Renewable Energy, Maintenance & Consultations). The site labels the HVAC service "HVAC".
 
@@ -650,7 +650,7 @@ New services show no FAQs until the company supplies them.
 
 ### Section 3: Our Engineering Approach
 
-*(Not shown on the Services page since spec 009; the process appears on each service detail page.)*
+*(Not shown on the website since specs 009 and 010; kept for reference.)*
 
 **Heading:** From Technical Planning to Project Delivery
 
@@ -694,11 +694,19 @@ Suggested URL structure:
 
 ### Required Content Structure
 
+**Restructured at the owner's request (2026-12-16, spec 010):** below the hero, a two-column area
+holds the main column (Section 3 Technical Capabilities, then Section 5 Relevant Projects) and a
+sidebar with an "All Services" list linking every service (the current one highlighted) and a "Need
+Help?" box with the company's phones, email and a "Request a Consultation" button. On desktop screens
+tall enough to show it, the sidebar stays in view while scrolling; on phones it follows the main
+content. Sections 2, 4, 6 and 7 are no longer shown (Section 6 removed 2026-12-14); their wording is
+kept below for reference.
+
 **Section 1: Service Hero**
 
 Display the service title, concise description, relevant project photograph, breadcrumb navigation, and enquiry CTA.
 
-**Section 2: Service Overview**
+**Section 2: Service Overview** (not shown since spec 010)
 
 Provide a detailed explanation of the service, the company's expertise, and the types of environments or projects it supports.
 
@@ -708,7 +716,7 @@ Present the specific installations, systems, equipment, and technical activities
 
 Use well-organised lists or grouped capability sections.
 
-**Section 4: Our Approach**
+**Section 4: Our Approach** (not shown since spec 010)
 
 Explain the company's process for planning, executing, testing, and maintaining the relevant engineering systems.
 
@@ -718,11 +726,11 @@ Display projects associated with the current service category.
 
 Each project card should link to its corresponding project detail page.
 
-**Section 6: Why Choose Tardigrade**
+**Section 6: Why Choose Tardigrade** (removed at the owner's request, 2026-12-14)
 
 Present relevant strengths such as experienced technical personnel, quality assurance, safety compliance, responsive service delivery, and after-sales support.
 
-**Section 7: Frequently Asked Questions**
+**Section 7: Frequently Asked Questions** (not shown since spec 010)
 
 Provide relevant service-specific questions and answers.
 
