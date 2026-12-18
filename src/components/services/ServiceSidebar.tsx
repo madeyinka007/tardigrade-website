@@ -1,8 +1,8 @@
 import type { Route } from "next";
 import Link from "next/link";
 import type { Company } from "@/db/queries/shared";
-import { telHref } from "@/lib/site";
-import { Disc, Icon } from "../shared/Icon";
+import { HelpBox } from "../shared/HelpBox";
+import { Disc } from "../shared/Icon";
 
 type Item = { slug: string; title: string };
 
@@ -28,31 +28,7 @@ export function ServiceSidebar({ services, current, company }: { services: Item[
           ))}
         </ul>
       </nav>
-      <section className="tg-card service-help" aria-labelledby="help-title">
-        <h2 className="tg-side__title" id="help-title">
-          Need Help?
-        </h2>
-        <p>Talk to our technical team about your {current.title} requirements.</p>
-        <ul className="service-help__contacts">
-          {company.phones.map((p) => (
-            <li key={p}>
-              <a className="tg-phone" href={telHref(p)}>
-                <Icon name="phone" />
-                {p}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a className="tg-phone" href={`mailto:${company.email}`}>
-              <Icon name="mail" />
-              {company.email}
-            </a>
-          </li>
-        </ul>
-        <Link className="tg-btn tg-btn--solid" href={`/contact?service=${current.slug}` as Route}>
-          Request a Consultation
-        </Link>
-      </section>
+      <HelpBox text={`Talk to our technical team about your ${current.title} requirements.`} href={`/contact?service=${current.slug}`} company={company} />
     </>
   );
 }

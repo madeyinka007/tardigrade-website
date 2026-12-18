@@ -3,17 +3,17 @@ import { listArticles, populatedArticleCategories } from "@/db/queries/articles"
 import { CtaBand } from "../shared/CtaBand";
 import { EmptyState } from "../shared/EmptyState";
 import { PageHero } from "../shared/PageHero";
-import { ArticleCard, CategoryNav, FeaturedArticle, Pagination } from "./BlogParts";
+import { ArticleCard, CategoryNav, Pagination } from "./BlogParts";
 
 export async function BlogListing({ page, category }: { page: number; category?: { slug: string; title: string } }) {
-  const [{ items, pages, featured }, categories] = await Promise.all([listArticles(page, category?.slug), populatedArticleCategories()]);
+  const [{ items, pages }, categories] = await Promise.all([listArticles(page, category?.slug), populatedArticleCategories()]);
   const base = category ? `/blog/category/${category.slug}` : "/blog";
   const crumbs = [{ name: "Blog", path: "/blog" }, ...(category ? [{ name: category.title, path: base }] : []), ...(page > 1 ? [{ name: `Page ${page}`, path: `${base}/page/${page}` }] : [])];
-  const empty = !items.length && !featured;
+  const empty = !items.length;
   return (
     <>
       <PageHero
-        title={category ? category.title : "Engineering Insights and Perspectives"}
+        title={category ? category.title : "Insights and Perspectives"}
         lead="Explore practical insights, technical perspectives, industry developments, and company updates across HVAC, mechanical engineering, electrical infrastructure, and sustainable energy solutions."
         crumbs={crumbs}
       />
@@ -24,7 +24,6 @@ export async function BlogListing({ page, category }: { page: number; category?:
           </EmptyState>
         ) : (
           <div className="stack">
-            {page === 1 && featured && <FeaturedArticle a={featured} />}
             <CategoryNav categories={categories} current={category?.slug} />
             <div className="grid grid--3">
               {items.map((a) => (
