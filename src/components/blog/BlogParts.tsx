@@ -56,27 +56,6 @@ export function ArticleCard({ a, headingLevel = 3, variant = "listing" }: { a: C
   );
 }
 
-export function FeaturedArticle({ a }: { a: Card }) {
-  return (
-    <article className="featured-article" aria-labelledby="featured-article-title">
-      <Media image={a.image} sizes="(min-width: 1024px) 55vw, 100vw" priority light={!a.image} />
-      <div className="featured-article__body">
-        <span className="tg-eyebrow">{a.category.title}</span>
-        <h2 id="featured-article-title">
-          <Link className="card-link" href={`/blog/${a.slug}` as Route}>
-            {a.title}
-          </Link>
-        </h2>
-        <p className="muted">{a.excerpt}</p>
-        <Meta a={a} />
-        <span className="tg-btn" aria-hidden="true">
-          Read Article <Disc />
-        </span>
-      </div>
-    </article>
-  );
-}
-
 export function CategoryNav({ categories, current }: { categories: { slug: string; title: string }[]; current?: string }) {
   if (!categories.length) return null;
   return (
@@ -140,5 +119,57 @@ export function PostNav({ prev, next }: { prev?: { slug: string; title: string }
         </Link>
       )}
     </nav>
+  );
+}
+
+/**
+ * Article page sidebar: the design system's sidebar list of article categories (the article's own
+ * category marked) and up to three recent articles with a thumbnail and date.
+ */
+export function ArticleSidebar({ categories, current, recent }: { categories: { slug: string; title: string }[]; current: string; recent: Card[] }) {
+  return (
+    <>
+      {categories.length > 0 && (
+        <nav className="tg-side" aria-labelledby="side-categories-title">
+          <h2 className="tg-side__title" id="side-categories-title">
+            Categories
+          </h2>
+          <ul className="service-side__list">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link className={`tg-side-item${c.slug === current ? " is-current" : ""}`} href={`/blog/category/${c.slug}` as Route}>
+                  <span>{c.title}</span>
+                  <Disc icon="arrow-right" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {recent.length > 0 && (
+        <section className="tg-side recent-posts" aria-labelledby="recent-title">
+          <h2 className="tg-side__title" id="recent-title">
+            Recent Articles
+          </h2>
+          <ul className="recent-posts__list">
+            {recent.map((r) => (
+              <li key={r.slug} className="recent-post">
+                <Media image={r.image} sizes="88px" light={!r.image} className="recent-post__img" />
+                <div>
+                  <time className="recent-post__date" dateTime={r.publishedAt.toISOString()}>
+                    {formatDate(r.publishedAt)}
+                  </time>
+                  <h3 className="recent-post__title">
+                    <Link className="card-link" href={`/blog/${r.slug}` as Route}>
+                      {r.title}
+                    </Link>
+                  </h3>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

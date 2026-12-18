@@ -912,7 +912,7 @@ test.describe("home latest articles (spec 008 US1)", () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "viewport set per test"));
 
   test("below the testimonials; pill, heading, the three newest articles with category, date, author, title", async ({ page }) => {
-    // The three newest published articles, from the blog listing (featured + list) by date.
+    // The three newest published articles, from the blog listing by date.
     await page.goto("/blog");
     const newest = (
       await page.locator("main article").evaluateAll((els) =>

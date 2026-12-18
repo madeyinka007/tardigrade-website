@@ -884,13 +884,16 @@ It should not feel like a generic news website.
 
 ### Section 1: Blog Introduction
 
-**Heading:** Engineering Insights and Perspectives
+**Heading:** Insights and Perspectives (shortened at the owner's request, 2026-12-18; the page title for search engines keeps "Engineering Insights and Perspectives")
 
 **Supporting copy:**
 
 Explore practical insights, technical perspectives, industry developments, and company updates across HVAC, mechanical engineering, electrical infrastructure, and sustainable energy solutions.
 
 ### Section 2: Featured Article
+
+**Removed at the owner's request (2026-12-17):** the blog shows no featured article; every article
+appears in the grid, newest first. The `featured` field in the article files is kept but not used.
 
 Provide a prominent featured article section containing:
 
@@ -959,6 +962,12 @@ Connect the editorial experience with the company's services and enquiry channel
 Provide an accessible and professional reading experience for individual articles.
 
 ### Required Content Structure
+
+**Redesigned at the owner's request (2026-12-18), matching the service pages:** a dark banner with the
+article photo behind it, the category pill, the title, date, author and reading time, and the
+breadcrumb; below it, the introduction and article body (with previous/next links) beside a sidebar
+with the article categories (the article's own one marked), three recent articles and the "Need
+Help?" contact box; then Related Articles and the closing call to action.
 
 **Section 1: Article Header**
 

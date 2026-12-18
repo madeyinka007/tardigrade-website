@@ -14,7 +14,7 @@ Every public URL the site exposes, its rendering mode, data source and required 
 | `/projects` | S | v_published_projects | Filter pills = links; "All" has `aria-current="page"` |
 | `/projects/category/{categorySlug}` | S | projects by category | Generated only for categories with ≥ 1 published project; canonical points to itself. A valid category with no published projects → 307 to `/projects` (spec edge case "Empty filter result"); unknown slug → 404 |
 | `/projects/{slug}` | S | projects + related | Sections omitted when empty |
-| `/blog` | S | articles (page 1), featured article | Empty state when 0 articles |
+| `/blog` | S | articles (page 1) | No featured article (removed 2026-12-17); empty state when 0 articles |
 | `/blog/page/{n}` | S | articles | 9 per page; `n ≥ 2`; `/blog/page/1` → 308 `/blog` |
 | `/blog/category/{categorySlug}` | S | articles by category | Only categories with ≥ 1 article; paginated as `/blog/category/{slug}/page/{n}` |
 | `/blog/{slug}` | S | articles + prev/next + related | |

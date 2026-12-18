@@ -40,15 +40,9 @@ async function toCard(r: Row): Promise<ArticleCard> {
   };
 }
 
-/** Newest featured article (data-model.md articles.featured), else undefined. */
-export const featuredArticle = cache(async () => {
-  const [row] = await base().where(eq(a.featured, true)).orderBy(desc(a.publishedAt)).limit(1);
-  return row ? toCard(row) : undefined;
-});
-
 /**
  * The newest published articles for the home page (spec 008 research.md R2): ordered by
- * data-model.md Article.publishedAt desc, then id; the featured article is not excluded.
+ * data-model.md Article.publishedAt desc, then id.
  */
 export const latestArticles = cache(async (limit = 3) => {
   const rows = await base().orderBy(desc(a.publishedAt), desc(a.id)).limit(limit);
@@ -56,19 +50,15 @@ export const latestArticles = cache(async (limit = 3) => {
 });
 
 export const listArticles = cache(async (page: number, categorySlug?: string) => {
-  const featured = categorySlug ? undefined : await featuredArticle();
-  const conds = [
-    categorySlug ? eq(articleCategories.slug, categorySlug) : undefined,
-    featured ? ne(a.slug, featured.slug) : undefined,
-  ].filter(Boolean);
-  const where = conds.length ? and(...conds) : undefined;
+  // The blog has no featured article (removed at the owner's request, 2026-12-17): every article is in the grid.
+  const where = categorySlug ? eq(articleCategories.slug, categorySlug) : undefined;
   const rows = await base().where(where).orderBy(desc(a.publishedAt), desc(a.id)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE);
   const [{ total } = { total: 0 }] = await readerDb()
     .select({ total: count() })
     .from(a)
     .innerJoin(articleCategories, eq(articleCategories.id, a.categoryId))
     .where(where);
-  return { items: await Promise.all(rows.map(toCard)), total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), featured };
+  return { items: await Promise.all(rows.map(toCard)), total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 });
 
 export const populatedArticleCategories = cache(async () =>
