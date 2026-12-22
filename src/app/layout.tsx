@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { BackToTop } from "@/components/enhance/BackToTop";
 import { DsScript } from "@/components/enhance/DsScript";
 import { MenuEnhancer } from "@/components/enhance/MenuEnhancer";
 import { Footer } from "@/components/layout/Footer";
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <Footer />
+        <BackToTop />
         <JsonLd data={organizationLd(company)} />
         <DsScript />
         <MenuEnhancer />

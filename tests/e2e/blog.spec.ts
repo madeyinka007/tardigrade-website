@@ -3,7 +3,16 @@ import { expect, test } from "@playwright/test";
 test.describe("blog (US5, FR-015–FR-017)", () => {
   test("featured article, category navigation, 9 per page and pagination", async ({ page }) => {
     await page.goto("/blog");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Insights and Perspectives");
     await expect(page.locator(".featured-article")).toContainText("Fixture Article 11");
+    // The category pill and "Read Article" keep their natural width instead of stretching across the column (2026-12-22).
+    const [pillW, btnW, bodyW] = await page.evaluate(() =>
+      [".featured-article .tg-eyebrow", ".featured-article .tg-btn", ".featured-article__body"].map(
+        (s) => document.querySelector(s)!.getBoundingClientRect().width,
+      ),
+    );
+    expect(pillW).toBeLessThan(bodyW! * 0.75);
+    expect(btnW).toBeLessThan(bodyW! * 0.75);
     await expect(page.locator(".grid .tg-post")).toHaveCount(9);
     await expect(page.locator(".category-nav .tg-tab")).toHaveCount(3); // All + 2 populated categories
     await page.getByRole("navigation", { name: "Pagination" }).getByRole("link", { name: /Next/ }).click();
@@ -18,6 +27,10 @@ test.describe("blog (US5, FR-015–FR-017)", () => {
 
   test("article renders rich content, reading time, prev/next, related and CTA", async ({ page }) => {
     await page.goto("/blog/fixture-article-05");
+    const [pill, header] = await page.evaluate(() =>
+      [".article-header .tg-eyebrow", ".article-header"].map((s) => document.querySelector(s)!.getBoundingClientRect().width),
+    );
+    expect(pill).toBeLessThan(header! * 0.75); // category pill not stretched (2026-12-22)
     const prose = page.locator(".prose");
     await expect(prose.locator("h2")).toHaveText("A subheading");
     await expect(prose.locator("ul li")).toHaveCount(2);
