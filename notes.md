@@ -1157,17 +1157,17 @@ A short description of Tardigrade Integrated Technology Limited and its engineer
 
 Do not create unsupported social media profiles or publish unverified contact details.
 
-## Global Calls to Action
-
-Use relevant calls to action throughout the website:
-
-- Explore Our Services.
 ## Back to Top
 
 Every page (2026-12-21) has a fixed "back to top" button in the bottom-right corner. It appears once
 the reader has scrolled past a quarter of the page, never on pages under 1.5 screens tall, and
 returns them to the top of the page.
 
+## Global Calls to Action
+
+Use relevant calls to action throughout the website:
+
+- Explore Our Services.
 - View Our Projects.
 - Learn More.
 - Request a Consultation.
