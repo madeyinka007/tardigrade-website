@@ -13,7 +13,7 @@ export async function BlogListing({ page, category }: { page: number; category?:
   return (
     <>
       <PageHero
-        title={category ? category.title : "Engineering Insights and Perspectives"}
+        title={category ? category.title : "Insights and Perspectives"}
         lead="Explore practical insights, technical perspectives, industry developments, and company updates across HVAC, mechanical engineering, electrical infrastructure, and sustainable energy solutions."
         crumbs={crumbs}
       />

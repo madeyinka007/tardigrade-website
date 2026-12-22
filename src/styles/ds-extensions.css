@@ -400,6 +400,7 @@ main:focus { outline: none; }
 .featured-article { display: grid; gap: var(--space-6); align-items: center; padding: var(--space-2); background: var(--surface); border-radius: var(--radius-lg); position: relative; }
 .featured-article__body { display: grid; gap: var(--space-4); padding: var(--space-5); }
 .featured-article h2 { margin: 0; font: 500 32px/1.25 var(--font-sans); }
+.featured-article .tg-eyebrow, .featured-article .tg-btn { justify-self: start; }
 
 @media (min-width: 1024px) {
   .featured-article { grid-template-columns: 1.2fr 1fr; }
@@ -413,11 +414,32 @@ main:focus { outline: none; }
 .pagination a, .pagination span { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding-inline: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); text-decoration: none; color: var(--ink); font: 500 15px/1 var(--font-sans); }
 .pagination [aria-current="page"] { background: var(--night); border-color: var(--night); color: var(--on-night); }
 
-.article-header { display: grid; gap: var(--space-4); max-width: var(--measure); }
-.article-header h1 { margin: 0; font: 500 48px/1.2 var(--font-sans); letter-spacing: .01em; }
+/* Article page (revamped 2026-12-22): one centred column. Header and reading column 720px, image 1040px. */
+.article { display: grid; gap: var(--space-7); }
+
+.article-header {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.article-header h1 { margin: 0; font: 500 48px/1.2 var(--font-sans); letter-spacing: .01em; text-wrap: balance; }
+.article-header .lead { max-width: 60ch; text-wrap: pretty; }
+.article-header .tg-eyebrow { text-decoration: none; }
+.article-header .tg-meta { justify-content: center; flex-wrap: wrap; color: var(--ink-soft); }
+.article-hero { width: 100%; max-width: 1040px; margin-inline: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); }
+.article-body { display: grid; gap: var(--space-7); width: 100%; max-width: 720px; margin-inline: auto; }
+.article-body .prose { max-width: none; }
 
 @media (max-width: 767px) {
+  .article { gap: var(--space-6); }
   .article-header h1 { font-size: var(--type-h1-m); }
+  .article-body .tg-postnav { grid-template-columns: 1fr; }
+  .article-body .tg-postnav__item + .tg-postnav__item { border-left: 0; border-top: 1px solid var(--line); }
 }
 
 /* ---------- Forms (G3) ---------- */
@@ -466,7 +488,6 @@ main:focus { outline: none; }
 .gallery__img { width: 100%; height: auto; border-radius: var(--radius-md); }
 .article-card { position: relative; }
 .tg-media-wrap { position: relative; --notch-bg: var(--surface); }
-.article-header .crumbs-list { justify-content: flex-start; }
 .article-header .tg-crumbs [aria-current="page"] { color: var(--ink-soft); }
 .plain-address { font-style: normal; }
 .stack-tight { display: grid; gap: var(--space-1); }
@@ -486,7 +507,6 @@ main:focus { outline: none; }
 /* Dots keep their 10px look but get a 24px target (WCAG 2.2 2.5.8). */
 
 /* Meta text sitting directly on `page` uses ink-soft (design-system rule). */
-.article-header .tg-meta { color: var(--ink-soft); }
 .tg-postnav__item small { color: var(--ink-soft); } /* postnav sits on `page` */
 .tg-btn:not(:has(.tg-disc)) { padding-right: var(--space-5); } /* the system pads the right edge for a disc */
 

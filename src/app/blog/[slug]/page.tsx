@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleCard, PostNav } from "@/components/blog/BlogParts";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -30,21 +31,25 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!a) notFound();
   return (
     <>
-      <article className="section container stack" aria-labelledby="article-title">
+      <article className="section container article" aria-labelledby="article-title">
         <header className="article-header">
           <Breadcrumbs items={[{ name: "Blog", path: "/blog" }, { name: a.title, path: `/blog/${a.slug}` }]} />
-          <span className="tg-eyebrow">{a.category.title}</span>
+          <Link className="tg-eyebrow" href={`/blog/category/${a.category.slug}` as Route}>
+            {a.category.title}
+          </Link>
           <h1 id="article-title">{a.title}</h1>
           <p className="lead">{a.excerpt}</p>
           <div className="tg-meta">
-            <span><Icon name="calendar" /><time dateTime={a.publishedAt.toISOString()}>{formatDate(a.publishedAt)}</time></span>
             {a.authorName && <span><Icon name="user" />By {a.authorName}{a.authorRole ? `, ${a.authorRole}` : ""}</span>}
+            <span><Icon name="calendar" /><time dateTime={a.publishedAt.toISOString()}>{formatDate(a.publishedAt)}</time></span>
             <span><Icon name="clock" />{a.readingTime} min read</span>
           </div>
         </header>
-        <Media image={a.image} sizes="(min-width: 1440px) 1440px, 100vw" priority light={!a.image} />
-        <Prose source={a.body} />
-        <PostNav prev={a.prev} next={a.next} />
+        <Media image={a.image} sizes="(min-width: 1120px) 1040px, 100vw" priority light={!a.image} className="article-hero" />
+        <div className="article-body">
+          <Prose source={a.body} />
+          <PostNav prev={a.prev} next={a.next} />
+        </div>
       </article>
       <JsonLd data={articleLd({ ...a, image: a.image?.src })} />
       {a.related.length > 0 && (

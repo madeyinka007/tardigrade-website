@@ -909,7 +909,7 @@ It should not feel like a generic news website.
 
 ### Section 1: Blog Introduction
 
-**Heading:** Engineering Insights and Perspectives
+**Heading:** Insights and Perspectives (changed from "Engineering Insights and Perspectives" at the owner's request, 2026-12-22)
 
 **Supporting copy:**
 
@@ -982,6 +982,11 @@ Connect the editorial experience with the company's services and enquiry channel
 ### Page Objective
 
 Provide an accessible and professional reading experience for individual articles.
+
+**Layout (revamped 2026-12-22):** a single centred column. The header (breadcrumbs, category pill
+linking to its category, title, introduction, then author, date and reading time) is centred; the
+featured image is wider (up to 1040px, 16:9); the article body and previous/next links sit in a
+720px reading column. Related articles and the closing call to action follow unchanged.
 
 ### Required Content Structure
 
