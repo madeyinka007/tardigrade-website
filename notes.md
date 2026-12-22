@@ -400,9 +400,32 @@ Present the company's background, experience, purpose, operational philosophy, v
 
 The page should build organisational credibility and explain the company's approach to engineering projects.
 
+**Layout revamped at the owner's request (2026-12-19, "Who We Are" reworked 2026-12-20), wording
+unchanged:** "Who We Are" has a company photo (media key `about-company`; neutral placeholder until
+supplied) with the year established in a dark badge in its corner, then the heading, the opening
+paragraph and four tabs: Our History (the rest of the background text), Our Vision, Our Mission and
+Our Objectives (added 2026-12-21, text supplied by the owner, below), followed by an "Explore Our
+Services" button. Without JavaScript they appear one after another.
+
+**Company objectives (supplied by the owner, 2026-12-21):**
+
+- Achieve, maintain, and attempt to enhance the quality of its supply and performance in respect to
+  industry standards and client needs through this strategy.
+- Assure the consumer that the quality standards are being met, or will be met, in the final services.
+- Assure its management that quality criteria are met and maintained, as well as that quality
+  improvement is ongoing.
+"Key Company Information" (2026-12-21) is a figures layer: a tall photo (media key
+`about-stats-main`), the short description, location and coverage with a "View Our Projects" button, a
+second photo (`about-stats-side`, desktop only) and three figures taken from published content (years
+since 2015, number of services, number of project case studies; no unverified totals); the core values (2026-12-21) are a light card with a ticked
+two-column list over a dark band (background photo media key `about-values` when supplied, plain
+dark until then); beneath them (2026-12-21) the approved client logos in the same grid as the home
+page, without a heading, shown only once names are approved; the HSE commitments sit
+beside their heading.
+
 ### Section 1: Page Introduction
 
-**Heading:** About Tardigrade Integrated Technology
+**Heading:** About Us
 
 **Introduction:**
 
@@ -492,6 +515,8 @@ Present the following commitments:
 - Environmentally responsible operational practices.
 
 ### Section 7: Closing CTA
+
+**Removed at the owner's request (2026-12-21):** the About page no longer ends with this band.
 
 **Heading:** Let's Build Something That Works.
 
@@ -1137,6 +1162,12 @@ Do not create unsupported social media profiles or publish unverified contact de
 Use relevant calls to action throughout the website:
 
 - Explore Our Services.
+## Back to Top
+
+Every page (2026-12-21) has a fixed "back to top" button in the bottom-right corner. It appears once
+the reader has scrolled past a quarter of the page, never on pages under 1.5 screens tall, and
+returns them to the top of the page.
+
 - View Our Projects.
 - Learn More.
 - Request a Consultation.

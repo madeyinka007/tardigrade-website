@@ -32,6 +32,7 @@ export const companyInfo = pgTable(
     mission: text("mission").notNull(),
     coreValues: jsonb("core_values").$type<TitledText[]>().notNull(),
     hseCommitments: jsonb("hse_commitments").$type<string[]>().notNull(),
+    objectives: jsonb("objectives").$type<string[]>().notNull().default([]),
     mapUrl: text("map_url"),
     ...timestamps,
   },

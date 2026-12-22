@@ -50,7 +50,7 @@ export async function syncBundle(db: Db, b: ContentBundle, media: PreparedMedia[
       addressStreet: c.address.street, addressArea: c.address.area, addressCity: c.address.city, addressCountry: c.address.country,
       phones: c.phones, email: c.email, enquiryNotifyEmail: c.enquiryNotifyEmail ?? c.email,
       technicalContactName: c.technicalContact?.name ?? null, technicalContactRole: c.technicalContact?.role ?? null,
-      vision: c.vision, mission: c.mission, coreValues: c.coreValues, hseCommitments: c.hseCommitments, mapUrl: c.mapUrl ?? null, updatedAt: now,
+      vision: c.vision, mission: c.mission, coreValues: c.coreValues, hseCommitments: c.hseCommitments, objectives: c.objectives ?? [], mapUrl: c.mapUrl ?? null, updatedAt: now,
     };
     await tx.insert(t.companyInfo).values(company).onConflictDoUpdate({ target: t.companyInfo.id, set: company });
     const homeContent = { ...b.home! };

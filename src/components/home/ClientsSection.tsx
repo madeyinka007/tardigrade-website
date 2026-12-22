@@ -4,7 +4,7 @@ import type { Commitment } from "@/db/schema/types";
 import { CarouselEnhancer } from "../enhance/CarouselEnhancer";
 import { Icon } from "../shared/Icon";
 
-type Client = { name: string; logo?: MediaInfo };
+export type Client = { name: string; logo?: MediaInfo };
 
 const ID = "clients-section";
 
@@ -18,6 +18,26 @@ function fillers(n: number): string[] {
   const [f2, f3, f5] = [need(2), need(3), need(5)];
   return Array.from({ length: Math.max(f2, f3, f5) }, (_, i) =>
     ["logo-grid__fill", i < f2 && "fill-2", i < f3 && "fill-3", i < f5 && "fill-5"].filter(Boolean).join(" "),
+  );
+}
+
+/** Approved client logos (or names) in the bordered grid; also used on the About page. */
+export function ClientLogoGrid({ clients }: { clients: Client[] }) {
+  return (
+    <ul className="logo-grid plain-list" data-count={clients.length}>
+      {clients.map((c) => (
+        <li key={c.name}>
+          {c.logo ? (
+            <Image src={c.logo.src} alt={c.name} width={c.logo.width} height={c.logo.height} sizes="240px" loading="lazy" />
+          ) : (
+            <span className="logo-grid__name">{c.name}</span>
+          )}
+        </li>
+      ))}
+      {fillers(clients.length).map((cls, i) => (
+        <li key={`fill-${i}`} className={cls} aria-hidden="true" />
+      ))}
+    </ul>
   );
 }
 
@@ -72,20 +92,7 @@ export function ClientsSection({ commitments, clients }: { commitments: Commitme
 
       {clients.length > 0 && (
         <div className="container">
-          <ul className="logo-grid plain-list" data-count={clients.length}>
-            {clients.map((c) => (
-              <li key={c.name}>
-                {c.logo ? (
-                  <Image src={c.logo.src} alt={c.name} width={c.logo.width} height={c.logo.height} sizes="240px" loading="lazy" />
-                ) : (
-                  <span className="logo-grid__name">{c.name}</span>
-                )}
-              </li>
-            ))}
-            {fillers(clients.length).map((cls, i) => (
-              <li key={`fill-${i}`} className={cls} aria-hidden="true" />
-            ))}
-          </ul>
+          <ClientLogoGrid clients={clients} />
         </div>
       )}
     </section>

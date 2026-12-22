@@ -41,6 +41,7 @@ export const companySchema = z
     mission: text,
     coreValues: z.array(titled).min(1).max(8),
     hseCommitments: z.array(text).min(1),
+    objectives: z.array(text).max(10).optional(),
     mapUrl: z.url().optional(),
   })
   .strict();

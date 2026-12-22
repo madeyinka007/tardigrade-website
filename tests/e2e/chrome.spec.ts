@@ -93,4 +93,23 @@ test.describe("global chrome (FR-002, FR-004, FR-005, FR-038)", () => {
       await expectNoHorizontalScroll(page);
     }
   });
+
+  test("back-to-top disc appears after scrolling and returns to the top on every long page (2026-12-21)", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "no-js", "needs JavaScript");
+    for (const path of ["/", "/about", "/services", "/projects", "/blog", "/contact"]) {
+      await page.goto(path);
+      const btn = page.getByRole("link", { name: "Back to top" });
+      await expect(btn).toBeHidden();
+      await page.evaluate(() =>
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+      );
+      await expect(btn).toBeVisible();
+      await btn.click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(page.locator("main")).toBeFocused();
+      await expect(btn).toBeHidden();
+    }
+  });
 });
